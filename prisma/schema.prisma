@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  ADMINISTRADOR
+  DIRECTOR
+  ESPECIALISTA_UGEL
+  ESPECIALISTA_DREL
+}
+
+enum TipoDocumento {
+  CERTIFICADO
+  TITULO_AUXILIAR_TECNICO
+  TITULO_TECNICO
+}
+
+enum EstadoDocumento {
+  BORRADOR
+  VALIDADO
+  OBSERVADO
+  ANULADO
+}
+
+model Ugel {
+  id        String   @id @default(cuid())
+  nombre    String
+  provincia String
+  estado    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cetpros  Cetpro[]
+  usuarios Usuario[]
+}
+
+model Cetpro {
+  id             String   @id @default(cuid())
+  ugelId         String
+  codigoModular  String   @unique
+  nombre         String
+  direccion      String
+  distrito       String
+  provincia      String
+  estado         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  ugel       Ugel                 @relation(fields: [ugelId], references: [id])
+  usuarios   Usuario[]
+  programas  ProgramaEstudio[]
+  estudiantes Estudiante[]
+  documentos DocumentoAcademico[]
+
+  @@index([ugelId])
+}
+
+model Usuario {
+  id           String   @id @default(cuid())
+  cetproId     String?
+  ugelId       String?
+  dni          String   @unique
+  nombres      String
+  apellidos    String
+  correo       String   @unique
+  celular      String?
+  passwordHash String
+  rol          Rol
+  estado       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  cetpro     Cetpro?     @relation(fields: [cetproId], references: [id])
+  ugel       Ugel?       @relation(fields: [ugelId], references: [id])
+  auditorias Auditoria[]
+
+  @@index([cetproId])
+  @@index([ugelId])
+  @@index([rol])
+}
+
+model PeriodoAcademico {
+  id                           String   @id @default(cuid())
+  nombre                       String
+  fechaInicio                  DateTime
+  fechaFin                     DateTime
+  diasRegistroCertificaciones  Int      @default(15)
+  estado                       Boolean  @default(true)
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+
+  documentos DocumentoAcademico[]
+}
+
+model ProgramaEstudio {
+  id        String   @id @default(cuid())
+  cetproId  String
+  nombre    String
+  nivel     String
+  estado    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cetpro      Cetpro       @relation(fields: [cetproId], references: [id])
+  estudiantes Estudiante[]
+
+  @@index([cetproId])
+  @@unique([cetproId, nombre])
+}
+
+model Estudiante {
+  id                String    @id @default(cuid())
+  cetproId          String
+  programaEstudioId String
+  dni               String
+  nombres           String
+  apellidos         String
+  fechaNacimiento   DateTime?
+  publicToken       String    @unique @default(uuid())
+  estado            Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  cetpro          Cetpro               @relation(fields: [cetproId], references: [id])
+  programaEstudio ProgramaEstudio      @relation(fields: [programaEstudioId], references: [id])
+  documentos      DocumentoAcademico[]
+
+  @@index([cetproId])
+  @@index([programaEstudioId])
+  @@index([dni])
+  @@unique([cetproId, dni])
+}
+
+model DocumentoAcademico {
+  id                  String          @id @default(cuid())
+  estudianteId        String
+  cetproId            String
+  periodoAcademicoId  String
+  tipo                TipoDocumento
+  numeroDocumento     String
+  nombrePrograma      String
+  fechaEmision        DateTime
+  archivoUrl          String?
+  qrUrl               String?
+  estado              EstadoDocumento @default(BORRADOR)
+  observacion         String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  estudiante       Estudiante        @relation(fields: [estudianteId], references: [id])
+  cetpro           Cetpro            @relation(fields: [cetproId], references: [id])
+  periodoAcademico PeriodoAcademico @relation(fields: [periodoAcademicoId], references: [id])
+
+  @@index([estudianteId])
+  @@index([cetproId])
+  @@index([periodoAcademicoId])
+  @@index([tipo])
+  @@index([estado])
+  @@unique([cetproId, numeroDocumento])
+}
+
+model Auditoria {
+  id             String   @id @default(cuid())
+  usuarioId      String
+  accion         String
+  tablaAfectada  String
+  registroId     String
+  detalle        String
+  createdAt      DateTime @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@index([usuarioId])
+  @@index([tablaAfectada])
+  @@index([createdAt])
+}

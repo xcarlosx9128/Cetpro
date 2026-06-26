@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background: #f8fafc;
+  color: #162033;
+}
+
+input,
+select,
+textarea {
+  color: #162033;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100;
+  }
+
+  .label {
+    @apply text-xs font-semibold uppercase tracking-normal text-ink-500;
+  }
+
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition disabled:pointer-events-none disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  }
+
+  .btn-secondary {
+    @apply btn border border-ink-300 bg-white text-ink-700 hover:bg-ink-50;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+
+  .table-wrap {
+    @apply overflow-x-auto rounded-lg border border-ink-100 bg-white;
+  }
+
+  .table {
+    @apply min-w-full divide-y divide-ink-100 text-sm;
+  }
+
+  .table th {
+    @apply whitespace-nowrap bg-ink-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-normal text-ink-500;
+  }
+
+  .table td {
+    @apply border-t border-ink-100 px-4 py-3 align-top;
+  }
+}
