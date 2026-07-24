@@ -1,6 +1,6 @@
 import { Rol } from "@prisma/client";
 import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { authOptions } from "@/lib/auth";
 import { pathForRole } from "@/lib/routes";
@@ -27,6 +27,12 @@ export async function requireUser(roles?: Rol[]) {
   if (!user) redirect("/login");
   if (roles?.length && !roles.includes(user.rol)) {
     redirect(pathForRole(user.rol));
+  }
+  if ((user.rol === Rol.DIRECTOR || user.rol === Rol.DOCENTE) && !user.cetproId) {
+    notFound();
+  }
+  if (user.rol === Rol.ESPECIALISTA_UGEL && !user.ugelId) {
+    notFound();
   }
   return user;
 }

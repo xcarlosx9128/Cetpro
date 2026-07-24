@@ -19,7 +19,7 @@ export function DashboardCards({
   pendingLabel?: string;
 }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
       <StatCard label="Total CETPRO" value={stats.totalCetpro} icon={Building2} />
       <StatCard label="Estudiantes" value={stats.totalEstudiantes} icon={UsersRound} tone="blue" />
       <StatCard label="Certificados" value={stats.totalCertificados} icon={FileCheck2} />

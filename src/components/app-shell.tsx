@@ -2,6 +2,7 @@ import { Rol } from "@prisma/client";
 import {
   BarChart3,
   Building2,
+  CalendarRange,
   FileCheck2,
   GraduationCap,
   LayoutDashboard,
@@ -11,10 +12,13 @@ import {
   ScrollText,
   ShieldCheck,
   UserCog,
+  UserCheck,
   UsersRound
 } from "lucide-react";
 import Link from "next/link";
 
+import { ActionFeedback } from "@/components/action-feedback";
+import { ActiveNavLink } from "@/components/active-nav-link";
 import { roleLabels } from "@/lib/format";
 import type { CurrentUser } from "@/lib/session";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -30,10 +34,17 @@ const nav = {
   ],
   DIRECTOR: [
     { href: "/director/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/director/ciclos", label: "Ciclo academico", icon: CalendarRange },
     { href: "/director/cetpro", label: "Mi CETPRO", icon: School },
-    { href: "/director/programas", label: "Programas", icon: GraduationCap },
+    { href: "/director/programas", label: "Plan de estudios", icon: GraduationCap },
+    { href: "/director/profesores", label: "Profesores", icon: UserCog },
     { href: "/director/estudiantes", label: "Estudiantes", icon: UsersRound },
-    { href: "/director/documentos", label: "Certificaciones", icon: FileCheck2 }
+    { href: "/director/matriculas", label: "Validar matriculas", icon: UserCheck },
+    { href: "/director/certificados-modulares", label: "Cert. modulares", icon: FileCheck2 },
+    { href: "/director/documentos", label: "Titulos", icon: FileCheck2 }
+  ],
+  DOCENTE: [
+    { href: "/docente/dashboard", label: "Dashboard", icon: LayoutDashboard }
   ],
   ESPECIALISTA_UGEL: [
     { href: "/ugel/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -56,68 +67,83 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
   const items = nav[user.rol];
 
   return (
-    <div className="min-h-screen bg-ink-50">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-ink-100 bg-white px-4 py-5 lg:flex lg:flex-col">
-        <Link href="/" className="flex items-center gap-3 px-2">
-          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-brand-600 text-white">
-            <QrCode className="h-6 w-6" />
+    <div className="min-h-screen bg-ink-50/80">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-white/10 bg-ink-950 px-4 py-5 text-white shadow-[8px_0_32px_rgba(15,23,42,0.12)] lg:flex lg:flex-col">
+        <Link
+          href="/"
+          className="group flex shrink-0 items-center gap-3 rounded-xl px-2 py-1.5"
+          aria-label="Ir al inicio de CETPRO QR"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-950/25 ring-1 ring-inset ring-white/20 transition duration-200 group-hover:scale-[1.03]">
+            <QrCode className="h-6 w-6" aria-hidden="true" />
           </span>
-          <span>
-            <span className="block text-base font-bold text-ink-900">CETPRO QR</span>
-            <span className="block text-xs text-ink-500">DREL / UGEL / CETPRO</span>
+          <span className="min-w-0">
+            <span className="block text-base font-bold tracking-tight text-white">CETPRO QR</span>
+            <span className="block truncate text-xs font-medium text-ink-400">DREL / UGEL / CETPRO</span>
           </span>
         </Link>
 
-        <nav className="mt-8 space-y-1">
+        <nav
+          className="mt-7 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1"
+          aria-label="Navegacion principal"
+        >
           {items.map((item) => {
             const Icon = item.icon;
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-ink-700 transition hover:bg-brand-50 hover:text-brand-700"
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </Link>
+              <ActiveNavLink key={item.href} href={item.href} variant="desktop">
+                <Icon className="h-[18px] w-[18px] shrink-0 opacity-80 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+                <span>{item.label}</span>
+              </ActiveNavLink>
             );
           })}
         </nav>
 
-        <div className="mt-auto space-y-3 rounded-lg border border-ink-100 bg-ink-50 p-3">
-          <div>
-            <p className="text-sm font-semibold text-ink-900">{user.nombres}</p>
-            <p className="text-xs text-ink-500">{roleLabels[user.rol]}</p>
+        <div className="mt-5 shrink-0 space-y-3 rounded-xl border border-white/10 bg-white/[0.055] p-3.5 shadow-inner shadow-black/10">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500/20 text-sm font-bold text-brand-200 ring-1 ring-inset ring-brand-400/20" aria-hidden="true">
+              {user.nombres.trim().slice(0, 1).toUpperCase() || "U"}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-white" title={user.nombres}>{user.nombres}</p>
+              <p className="truncate text-xs text-ink-400">{roleLabels[user.rol]}</p>
+            </div>
           </div>
           <SignOutButton />
         </div>
       </aside>
 
-      <div className="lg:pl-72">
-        <header className="sticky top-0 z-20 border-b border-ink-100 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="min-w-0 lg:pl-72">
+        <header className="sticky top-0 z-20 border-b border-ink-200/80 bg-white/90 px-4 py-3 shadow-[0_1px_12px_rgba(15,23,42,0.06)] backdrop-blur-xl sm:px-6 lg:hidden">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-2 font-bold text-ink-900">
-              <QrCode className="h-5 w-5 text-brand-600" />
-              CETPRO QR
+            <Link href="/" className="flex min-w-0 items-center gap-2.5 font-bold tracking-tight text-ink-900">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm shadow-brand-900/15">
+                <QrCode className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="truncate">CETPRO QR</span>
             </Link>
-            <span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">
+            <span className="shrink-0 rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[0.6875rem] font-bold text-brand-800 shadow-sm">
               {roleLabels[user.rol]}
             </span>
           </div>
-          <nav className="mt-3 flex gap-2 overflow-x-auto pb-1">
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="whitespace-nowrap rounded-md border border-ink-100 bg-white px-3 py-2 text-xs font-semibold text-ink-700"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <div className="relative mt-3">
+            <nav
+              className="flex gap-2 overflow-x-auto pb-1 pr-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label="Navegacion principal"
+            >
+              {items.map((item) => (
+                <ActiveNavLink key={item.href} href={item.href} variant="mobile">
+                  {item.label}
+                </ActiveNavLink>
+              ))}
+            </nav>
+            <span className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white/95 to-transparent" aria-hidden="true" />
+          </div>
         </header>
 
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <ActionFeedback />
+          {children}
+        </main>
       </div>
     </div>
   );

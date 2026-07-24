@@ -1,7 +1,9 @@
 import { EstadoDocumento, Rol, TipoDocumento } from "@prisma/client";
 
+import { CertificationOverview } from "@/components/certification-overview";
 import { DashboardCards } from "@/components/dashboard-cards";
 import { PageHeader } from "@/components/page-header";
+import { getCetproCertificationRows } from "@/lib/certification-summary";
 import { formatDate } from "@/lib/format";
 import { certificationWindow, isCertificationWindowActive } from "@/lib/periodos";
 import { prisma } from "@/lib/prisma";
@@ -10,14 +12,16 @@ import { requireUser } from "@/lib/session";
 
 export default async function UgelDashboardPage() {
   const user = await requireUser([Rol.ESPECIALISTA_UGEL]);
-  const [stats, periodos, cetpros] = await Promise.all([
+  const cetproWhere = { ugelId: user.ugelId ?? "__sin_acceso__" };
+  const [stats, certificationRows, periodos, cetpros] = await Promise.all([
     getDashboardStats(user),
+    getCetproCertificationRows(cetproWhere),
     prisma.periodoAcademico.findMany({
       where: { estado: true },
       orderBy: { fechaFin: "desc" }
     }),
     prisma.cetpro.findMany({
-      where: { ugelId: user.ugelId ?? "__sin_acceso__" },
+      where: { ...cetproWhere, estado: true },
       orderBy: { nombre: "asc" }
     })
   ]);
@@ -78,6 +82,7 @@ export default async function UgelDashboardPage() {
         description="Seguimiento de los CETPRO de la jurisdiccion asignada."
       />
       <DashboardCards stats={stats} />
+      <CertificationOverview rows={certificationRows} />
       <section className="mt-5 rounded-lg border border-ink-100 bg-white p-4 shadow-soft">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>

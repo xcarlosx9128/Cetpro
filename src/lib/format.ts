@@ -3,14 +3,15 @@ import { EstadoDocumento, Rol, TipoDocumento } from "@prisma/client";
 export const roleLabels: Record<Rol, string> = {
   ADMINISTRADOR: "Administrador",
   DIRECTOR: "Director",
+  DOCENTE: "Docente",
   ESPECIALISTA_UGEL: "Especialista UGEL",
   ESPECIALISTA_DREL: "Especialista DREL"
 };
 
 export const tipoDocumentoLabels: Record<TipoDocumento, string> = {
   CERTIFICADO: "Certificado",
-  TITULO_AUXILIAR_TECNICO: "Titulo auxiliar tecnico",
-  TITULO_TECNICO: "Titulo tecnico"
+  TITULO_AUXILIAR_TECNICO: "Título Auxiliar Técnico",
+  TITULO_TECNICO: "Título Técnico"
 };
 
 export const estadoDocumentoLabels: Record<EstadoDocumento, string> = {

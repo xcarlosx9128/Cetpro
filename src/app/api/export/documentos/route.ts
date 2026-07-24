@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const documentos = await prisma.documentoAcademico.findMany({
     where: reportDocumentoWhere(user, filters),
     include: {
-      estudiante: true,
+      estudiante: { include: { planEstudio: true } },
       cetpro: { include: { ugel: true } },
       periodoAcademico: true
     },
@@ -28,13 +28,16 @@ export async function GET(request: Request) {
   });
 
   const rows = [
-    ["Estudiante", "DNI", "Tipo", "Numero", "Programa", "Periodo", "Fecha emision", "Estado", "CETPRO", "UGEL"],
+    ["Estudiante", "DNI", "Tipo", "Codigo de Registro Institucional", "Codigo programa", "Programa", "Modulo", "Nombre modulo", "Periodo", "Fecha emision", "Estado", "CETPRO", "UGEL"],
     ...documentos.map((documento) => [
       fullName(documento.estudiante),
       documento.estudiante.dni,
       tipoDocumentoLabels[documento.tipo],
       documento.numeroDocumento,
+      documento.estudiante.planEstudio.codigoProgramaCnof,
       documento.nombrePrograma,
+      documento.modulo,
+      documento.nombreModulo,
       documento.periodoAcademico.nombre,
       formatDate(documento.fechaEmision),
       estadoDocumentoLabels[documento.estado],

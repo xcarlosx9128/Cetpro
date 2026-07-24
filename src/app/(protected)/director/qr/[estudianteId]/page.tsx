@@ -18,7 +18,7 @@ export default async function DirectorQrPage({ params }: Props) {
 
   const estudiante = await prisma.estudiante.findFirst({
     where: { id: estudianteId, cetproId: user.cetproId },
-    include: { programaEstudio: true }
+    include: { planEstudio: true }
   });
   if (!estudiante) notFound();
 
@@ -29,7 +29,7 @@ export default async function DirectorQrPage({ params }: Props) {
     <>
       <PageHeader
         title="QR de verificacion"
-        description={`${fullName(estudiante)} / ${estudiante.programaEstudio.nombre}`}
+        description={`${fullName(estudiante)} / ${estudiante.planEstudio.codigoProgramaCnof} - ${estudiante.planEstudio.nombrePrograma}`}
       />
       <QrPanel estudianteId={estudiante.id} publicUrl={publicUrl} />
     </>

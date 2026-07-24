@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, LogIn } from "lucide-react";
+import { CircleAlert, Loader2, LogIn } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
@@ -26,7 +26,7 @@ export function LoginForm() {
     setLoading(false);
 
     if (!result?.ok) {
-      setError("Credenciales invalidas o usuario inactivo.");
+      setError("Credenciales inválidas o usuario inactivo.");
       return;
     }
 
@@ -35,23 +35,49 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-5">
       <div>
         <label className="label" htmlFor="login">Correo o DNI</label>
-        <input id="login" name="login" className="input mt-1" autoComplete="username" required />
+        <input
+          id="login"
+          name="login"
+          className="input mt-1.5"
+          autoComplete="username"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "login-error" : undefined}
+          required
+        />
       </div>
       <div>
-        <label className="label" htmlFor="password">Contrasena</label>
-        <input id="password" name="password" type="password" className="input mt-1" autoComplete="current-password" required />
+        <label className="label" htmlFor="password">Contraseña</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          className="input mt-1.5"
+          autoComplete="current-password"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "login-error" : undefined}
+          required
+        />
       </div>
       {error ? (
-        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
-          {error}
+        <div
+          id="login-error"
+          role="alert"
+          className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-semibold text-red-700"
+        >
+          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </div>
       ) : null}
       <button type="submit" className="btn-primary w-full" disabled={loading}>
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
-        Ingresar
+        {loading ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <LogIn className="h-4 w-4" aria-hidden="true" />
+        )}
+        {loading ? "Ingresando…" : "Ingresar"}
       </button>
     </form>
   );

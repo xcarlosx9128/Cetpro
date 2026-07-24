@@ -12,7 +12,7 @@ type DocumentRow = DocumentoAcademico & {
 
 type StudentRow = Estudiante & {
   cetpro: { nombre: string; ugel: { nombre: string } };
-  programaEstudio: { nombre: string };
+  planEstudio: { codigoProgramaCnof: string; nombrePrograma: string };
   _count: { documentos: number };
 };
 
@@ -25,8 +25,9 @@ export function DocumentReportTable({ documentos }: { documentos: DocumentRow[] 
         <thead>
           <tr>
             <th>Estudiante</th>
-            <th>Documento</th>
+            <th>Codigo de Registro Institucional</th>
             <th>Tipo</th>
+            <th>Modulo</th>
             <th>Periodo</th>
             <th>CETPRO</th>
             <th>UGEL</th>
@@ -43,6 +44,10 @@ export function DocumentReportTable({ documentos }: { documentos: DocumentRow[] 
               </td>
               <td>{documento.numeroDocumento}</td>
               <td>{tipoDocumentoLabels[documento.tipo]}</td>
+              <td>
+                <p>{documento.modulo ?? "-"}</p>
+                {documento.nombreModulo ? <p className="text-xs text-ink-500">{documento.nombreModulo}</p> : null}
+              </td>
               <td>{documento.periodoAcademico.nombre}</td>
               <td>{documento.cetpro.nombre}</td>
               <td>{documento.cetpro.ugel.nombre}</td>
@@ -78,7 +83,10 @@ export function StudentReportTable({ estudiantes }: { estudiantes: StudentRow[] 
             <tr key={estudiante.id}>
               <td className="font-medium text-ink-900">{fullName(estudiante)}</td>
               <td>{estudiante.dni}</td>
-              <td>{estudiante.programaEstudio.nombre}</td>
+              <td>
+                <p className="font-mono text-xs font-semibold text-ink-500">{estudiante.planEstudio.codigoProgramaCnof}</p>
+                <p>{estudiante.planEstudio.nombrePrograma}</p>
+              </td>
               <td>{estudiante.cetpro.nombre}</td>
               <td>{estudiante.cetpro.ugel.nombre}</td>
               <td>{estudiante._count.documentos}</td>

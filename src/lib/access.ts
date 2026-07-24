@@ -50,7 +50,7 @@ export async function assertDirectorOwnsDocument(user: CurrentUser, documentoId:
   if (user.rol !== Rol.DIRECTOR || !user.cetproId) notFound();
   const documento = await prisma.documentoAcademico.findFirst({
     where: { id: documentoId, cetproId: user.cetproId },
-    select: { id: true, cetproId: true, estado: true }
+    select: { id: true, cetproId: true, estado: true, numeroDocumento: true }
   });
   if (!documento) notFound();
   return documento;

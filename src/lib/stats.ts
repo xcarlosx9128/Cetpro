@@ -6,16 +6,19 @@ import type { CurrentUser } from "@/lib/session";
 
 export async function getDashboardStats(user: CurrentUser) {
   const documentoWhere = documentoScope(user);
+  const cetproWhere = cetproScope(user);
 
   const [
     totalCetpro,
     totalEstudiantes,
     totalCertificados,
     totalTitulos,
+    certificadosTecnicos,
+    certificadosAuxiliaresTecnicos,
     documentosValidados,
     documentosPendientes
   ] = await Promise.all([
-    prisma.cetpro.count({ where: cetproScope(user) }),
+    prisma.cetpro.count({ where: { AND: [cetproWhere, { estado: true }] } }),
     prisma.estudiante.count({ where: estudianteScope(user) }),
     prisma.documentoAcademico.count({
       where: { AND: [documentoWhere, { tipo: TipoDocumento.CERTIFICADO }] }
@@ -27,6 +30,12 @@ export async function getDashboardStats(user: CurrentUser) {
           { tipo: { in: [TipoDocumento.TITULO_AUXILIAR_TECNICO, TipoDocumento.TITULO_TECNICO] } }
         ]
       }
+    }),
+    prisma.documentoAcademico.count({
+      where: { AND: [documentoWhere, { tipo: TipoDocumento.TITULO_TECNICO }] }
+    }),
+    prisma.documentoAcademico.count({
+      where: { AND: [documentoWhere, { tipo: TipoDocumento.TITULO_AUXILIAR_TECNICO }] }
     }),
     prisma.documentoAcademico.count({
       where: { AND: [documentoWhere, { estado: EstadoDocumento.VALIDADO }] }
@@ -46,6 +55,8 @@ export async function getDashboardStats(user: CurrentUser) {
     totalEstudiantes,
     totalCertificados,
     totalTitulos,
+    certificadosTecnicos,
+    certificadosAuxiliaresTecnicos,
     documentosValidados,
     documentosPendientes
   };

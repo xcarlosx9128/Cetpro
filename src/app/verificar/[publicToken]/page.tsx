@@ -15,7 +15,7 @@ export default async function VerificarPage({ params }: Props) {
     where: { publicToken },
     include: {
       cetpro: { include: { ugel: true } },
-      programaEstudio: true,
+      planEstudio: { include: { nivelFormacion: true } },
       documentos: {
         where: { estado: EstadoDocumento.VALIDADO },
         include: { cetpro: true },
@@ -27,10 +27,15 @@ export default async function VerificarPage({ params }: Props) {
   if (!estudiante) {
     return (
       <PublicVerificationShell>
-        <section className="rounded-lg border border-ink-100 bg-white p-6 text-center shadow-soft">
-          <QrCode className="mx-auto h-12 w-12 text-ink-300" />
-          <h1 className="mt-4 text-2xl font-bold text-ink-900">Codigo no encontrado</h1>
-          <p className="mt-2 text-sm text-ink-500">El enlace de verificacion no existe o ya no esta disponible.</p>
+        <section className="surface px-6 py-10 text-center sm:px-8 sm:py-12">
+          <span className="icon-tile mx-auto h-14 w-14 bg-ink-50 text-ink-400 ring-ink-200">
+            <QrCode className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <p className="eyebrow mt-5">Verificación pública</p>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">Código no encontrado</h1>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-ink-600">
+            El enlace de verificación no existe o ya no está disponible.
+          </p>
           <Link href="/login" className="btn-secondary mt-5">Acceso institucional</Link>
         </section>
       </PublicVerificationShell>

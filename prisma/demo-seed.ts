@@ -2,6 +2,9 @@ import { loadEnvConfig } from "@next/env";
 import { EstadoDocumento, PrismaClient, Rol, TipoDocumento } from "@prisma/client";
 import bcrypt from "bcrypt";
 
+import { formatDocumentoModular } from "../src/lib/documentos";
+import { panaderiaModulo1, panaderiaModulo1Unidades, panaderiaModulo2, panaderiaModulo2Unidades } from "./panaderia-modulo";
+
 loadEnvConfig(process.cwd());
 
 const prisma = new PrismaClient();
@@ -13,6 +16,64 @@ const publicBaseUrl = (
 ).replace(/\/$/, "");
 
 const password = async (value: string) => bcrypt.hash(value, 12);
+async function ensureModulosPlanEstudio() {
+  const panaderia = await prisma.planEstudio.findFirst({
+    where: {
+      codigoBase: "C0610",
+      nivelFormacionId: 1,
+      correlativoPrograma: "001"
+    },
+    select: { codigoProgramaCnof: true }
+  });
+
+  if (!panaderia) return;
+
+  for (const config of [
+    { numeroModulo: 1, nombreModulo: panaderiaModulo1, unidades: panaderiaModulo1Unidades },
+    { numeroModulo: 2, nombreModulo: panaderiaModulo2, unidades: panaderiaModulo2Unidades }
+  ]) {
+    const modulo = await prisma.planEstudioModulo.upsert({
+      where: {
+        codigoProgramaCnof_numeroModulo: {
+          codigoProgramaCnof: panaderia.codigoProgramaCnof,
+          numeroModulo: config.numeroModulo
+        }
+      },
+      update: {
+        nombreModulo: config.nombreModulo,
+        estado: true
+      },
+      create: {
+        codigoProgramaCnof: panaderia.codigoProgramaCnof,
+        numeroModulo: config.numeroModulo,
+        nombreModulo: config.nombreModulo
+      }
+    });
+
+    for (const unidad of config.unidades) {
+      await prisma.planEstudioModuloUnidad.upsert({
+        where: {
+          planEstudioModuloId_orden: {
+            planEstudioModuloId: modulo.id,
+            orden: unidad.orden
+          }
+        },
+        update: {
+          unidadCompetencia: unidad.unidadCompetencia,
+          unidadDidactica: unidad.unidadDidactica,
+          creditos: unidad.creditos,
+          horas: unidad.horas,
+          capacidades: unidad.capacidades,
+          estado: true
+        },
+        create: {
+          ...unidad,
+          planEstudioModuloId: modulo.id
+        }
+      });
+    }
+  }
+}
 
 const periodos = [
   {
@@ -291,6 +352,109 @@ async function ensureUsuario(data: {
   });
 }
 
+async function ensureCatalogoPlanes() {
+  await prisma.nivelFormacion.upsert({
+    where: { id: 1 },
+    update: { nombre: "Auxiliar Tecnico" },
+    create: { id: 1, nombre: "Auxiliar Tecnico" }
+  });
+  await prisma.nivelFormacion.upsert({
+    where: { id: 2 },
+    update: { nombre: "Tecnico" },
+    create: { id: 2, nombre: "Tecnico" }
+  });
+
+  let planes = await prisma.planEstudio.findMany({
+    where: { estado: true },
+    orderBy: [{ nivelFormacionId: "asc" }, { codigoProgramaCnof: "asc" }]
+  });
+  if (planes.length >= 4) {
+    await ensureModulosPlanEstudio();
+    return planes;
+  }
+
+  const actividades = [
+    {
+      codigoSector: "C",
+      sectorNombre: "Industrias manufactureras",
+      codigoFamilia: "06",
+      familiaProductiva: "Industria alimentaria",
+      division: "10",
+      actividadEconomica: "Elaboracion de productos alimenticios"
+    },
+    {
+      codigoSector: "J",
+      sectorNombre: "Informacion y comunicaciones",
+      codigoFamilia: "62",
+      familiaProductiva: "Tecnologias de la informacion",
+      division: "01",
+      actividadEconomica: "Actividades de programacion informatica"
+    }
+  ];
+
+  for (const actividad of actividades) {
+    await prisma.cnofTablaCompleta.upsert({
+      where: {
+        codigoSector_codigoFamilia_division: {
+          codigoSector: actividad.codigoSector,
+          codigoFamilia: actividad.codigoFamilia,
+          division: actividad.division
+        }
+      },
+      update: actividad,
+      create: actividad
+    });
+  }
+
+  const fallbackPlanes = [
+    ["C0610", 1, "001", "Panaderia y pasteleria", "Alimentos"],
+    ["C0610", 2, "002", "Panificacion industrial", "Alimentos"],
+    ["J6201", 1, "001", "Ofimatica", "Tecnologias de la informacion"],
+    ["J6201", 2, "002", "Soporte tecnico", "Tecnologias de la informacion"]
+  ] as const;
+
+  for (const [codigoBase, nivelFormacionId, correlativoPrograma, nombrePrograma, grupoActividad] of fallbackPlanes) {
+    await prisma.planEstudio.upsert({
+      where: {
+        codigoBase_nivelFormacionId_correlativoPrograma: {
+          codigoBase,
+          nivelFormacionId,
+          correlativoPrograma
+        }
+      },
+      update: {
+        nombrePrograma,
+        grupoActividad,
+        estado: true
+      },
+      create: {
+        codigoBase,
+        nivelFormacionId,
+        correlativoPrograma,
+        nombrePrograma,
+        grupoActividad,
+        estado: true
+      }
+    });
+  }
+
+  planes = await prisma.planEstudio.findMany({
+    where: { estado: true },
+    orderBy: [{ nivelFormacionId: "asc" }, { codigoProgramaCnof: "asc" }]
+  });
+
+  if (planes.length === 0) {
+    throw new Error("No hay planes de estudio disponibles para crear datos demo.");
+  }
+
+  await ensureModulosPlanEstudio();
+  return planes;
+}
+
+function nivelIdFromText(nivel: string) {
+  return nivel.toLowerCase().includes("auxiliar") ? 1 : 2;
+}
+
 function tokenFor(codigoModular: string, dni: string) {
   return `demo-${codigoModular.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${dni}`;
 }
@@ -366,9 +530,18 @@ async function main() {
     throw new Error("No se pudieron preparar los periodos demo.");
   }
 
+  const catalogoPlanes = await ensureCatalogoPlanes();
+  const planesPorNivel = new Map<number, typeof catalogoPlanes>();
+  for (const plan of catalogoPlanes) {
+    const planesNivel = planesPorNivel.get(plan.nivelFormacionId) ?? [];
+    planesNivel.push(plan);
+    planesPorNivel.set(plan.nivelFormacionId, planesNivel);
+  }
+
   const directorByCetpro = new Map<string, Awaited<ReturnType<typeof ensureUsuario>>>();
   const studentsForAudit: Array<{ estudianteId: string; cetproId: string; directorId: string }> = [];
   let globalStudentIndex = 0;
+  let planCursor = 0;
 
   for (const ugelSeed of ugeles) {
     const ugel = await ensureUgel(ugelSeed.nombre, ugelSeed.provincia);
@@ -409,23 +582,63 @@ async function main() {
       });
       directorByCetpro.set(cetpro.id, director);
 
-      const programas = [];
-      for (const [nombre, nivel] of cetproSeed.programas) {
-        const programa = await prisma.programaEstudio.upsert({
-          where: { cetproId_nombre: { cetproId: cetpro.id, nombre } },
-          update: { nivel, estado: true },
-          create: { cetproId: cetpro.id, nombre, nivel, estado: true }
-        });
-        programas.push(programa);
-      }
+      const programas = cetproSeed.programas.map(([, nivel]) => {
+        const nivelFormacionId = nivelIdFromText(String(nivel));
+        const planesNivel = planesPorNivel.get(nivelFormacionId) ?? catalogoPlanes;
+        const programa = planesNivel[planCursor % planesNivel.length] ?? catalogoPlanes[planCursor % catalogoPlanes.length];
+        planCursor += 1;
+        return programa;
+      });
+
+      const ciclo = await prisma.cicloAcademico.upsert({
+        where: { cetproId_nombre: { cetproId: cetpro.id, nombre: "Ciclo 2026-I" } },
+        update: {
+          fechaInicio: new Date("2026-03-01T00:00:00.000Z"),
+          fechaFin: new Date("2026-06-30T00:00:00.000Z"),
+          estado: true
+        },
+        create: {
+          cetproId: cetpro.id,
+          nombre: "Ciclo 2026-I",
+          fechaInicio: new Date("2026-03-01T00:00:00.000Z"),
+          fechaFin: new Date("2026-06-30T00:00:00.000Z"),
+          estado: true
+        }
+      });
+
+      const codigosPrograma = [...new Set(programas.map((programa) => programa.codigoProgramaCnof))];
+      await prisma.cicloProgramaEstudio.createMany({
+        data: codigosPrograma.map((codigoProgramaCnof) => ({
+          cicloAcademicoId: ciclo.id,
+          codigoProgramaCnof,
+          estado: true
+        })),
+        skipDuplicates: true
+      });
+
+      const aperturas = await prisma.cicloProgramaEstudio.findMany({
+        where: { cicloAcademicoId: ciclo.id },
+        select: { id: true, codigoProgramaCnof: true }
+      });
+      await prisma.cicloProgramaGrupo.createMany({
+        data: aperturas.map((apertura) => ({
+          cicloProgramaEstudioId: apertura.id,
+          numeroGrupo: 1,
+          numeroModulo: 1
+        })),
+        skipDuplicates: true
+      });
+      const aperturaByCodigo = new Map(aperturas.map((apertura) => [apertura.codigoProgramaCnof, apertura]));
 
       for (const [dni, nombres, apellidos, fechaNacimiento, programaIndex] of cetproSeed.estudiantes) {
         const programa = programas[Number(programaIndex)];
+        const apertura = aperturaByCodigo.get(programa.codigoProgramaCnof);
         const publicToken = tokenFor(cetproSeed.codigoModular, String(dni));
         const estudiante = await prisma.estudiante.upsert({
           where: { cetproId_dni: { cetproId: cetpro.id, dni: String(dni) } },
           update: {
-            programaEstudioId: programa.id,
+            codigoProgramaCnof: programa.codigoProgramaCnof,
+            cicloProgramaEstudioId: apertura?.id,
             nombres: String(nombres),
             apellidos: String(apellidos),
             fechaNacimiento: new Date(`${fechaNacimiento}T00:00:00.000Z`),
@@ -434,7 +647,8 @@ async function main() {
           },
           create: {
             cetproId: cetpro.id,
-            programaEstudioId: programa.id,
+            codigoProgramaCnof: programa.codigoProgramaCnof,
+            cicloProgramaEstudioId: apertura?.id,
             dni: String(dni),
             nombres: String(nombres),
             apellidos: String(apellidos),
@@ -447,15 +661,23 @@ async function main() {
         studentsForAudit.push({ estudianteId: estudiante.id, cetproId: cetpro.id, directorId: director.id });
 
         const status = documentStatus(globalStudentIndex);
-        const certNumber = `CERT-${cetproSeed.codigoModular.replace("CET-", "")}-2026-${String(globalStudentIndex + 1).padStart(3, "0")}`;
+        const certDate = dateFromDay((globalStudentIndex % 20) + 1);
+        const certNumber = formatDocumentoModular({
+          correlativo: globalStudentIndex + 1,
+          codigoPrograma: programa.codigoProgramaCnof,
+          modulo: "M1",
+          dni: String(dni),
+          fechaEmision: certDate
+        });
         await prisma.documentoAcademico.upsert({
           where: { cetproId_numeroDocumento: { cetproId: cetpro.id, numeroDocumento: certNumber } },
           update: {
             estudianteId: estudiante.id,
             periodoAcademicoId: periodoActivo.id,
             tipo: TipoDocumento.CERTIFICADO,
-            nombrePrograma: programa.nombre,
-            fechaEmision: dateFromDay((globalStudentIndex % 20) + 1),
+            nombrePrograma: programa.nombrePrograma,
+            modulo: "M1",
+            fechaEmision: certDate,
             archivoUrl: status === EstadoDocumento.VALIDADO ? `${publicBaseUrl}/demo/documentos/${certNumber}.pdf` : null,
             qrUrl: `${publicBaseUrl}/verificar/${estudiante.publicToken}`,
             estado: status,
@@ -467,8 +689,9 @@ async function main() {
             periodoAcademicoId: periodoActivo.id,
             tipo: TipoDocumento.CERTIFICADO,
             numeroDocumento: certNumber,
-            nombrePrograma: programa.nombre,
-            fechaEmision: dateFromDay((globalStudentIndex % 20) + 1),
+            nombrePrograma: programa.nombrePrograma,
+            modulo: "M1",
+            fechaEmision: certDate,
             archivoUrl: status === EstadoDocumento.VALIDADO ? `${publicBaseUrl}/demo/documentos/${certNumber}.pdf` : null,
             qrUrl: `${publicBaseUrl}/verificar/${estudiante.publicToken}`,
             estado: status,
@@ -477,15 +700,23 @@ async function main() {
         });
 
         if (globalStudentIndex % 3 === 0) {
-          const titleNumber = `TIT-${cetproSeed.codigoModular.replace("CET-", "")}-2026-${String(globalStudentIndex + 1).padStart(3, "0")}`;
+          const titleDate = dateFromDay((globalStudentIndex % 18) + 3);
+          const titleNumber = formatDocumentoModular({
+            correlativo: globalStudentIndex + 1,
+            codigoPrograma: programa.codigoProgramaCnof,
+            modulo: "M2",
+            dni: String(dni),
+            fechaEmision: titleDate
+          });
           await prisma.documentoAcademico.upsert({
             where: { cetproId_numeroDocumento: { cetproId: cetpro.id, numeroDocumento: titleNumber } },
             update: {
               estudianteId: estudiante.id,
               periodoAcademicoId: periodoActivo.id,
               tipo: TipoDocumento.TITULO_TECNICO,
-              nombrePrograma: programa.nombre,
-              fechaEmision: dateFromDay((globalStudentIndex % 18) + 3),
+              nombrePrograma: programa.nombrePrograma,
+              modulo: "M2",
+              fechaEmision: titleDate,
               archivoUrl: `${publicBaseUrl}/demo/documentos/${titleNumber}.pdf`,
               qrUrl: `${publicBaseUrl}/verificar/${estudiante.publicToken}`,
               estado: EstadoDocumento.VALIDADO,
@@ -497,8 +728,9 @@ async function main() {
               periodoAcademicoId: periodoActivo.id,
               tipo: TipoDocumento.TITULO_TECNICO,
               numeroDocumento: titleNumber,
-              nombrePrograma: programa.nombre,
-              fechaEmision: dateFromDay((globalStudentIndex % 18) + 3),
+              nombrePrograma: programa.nombrePrograma,
+              modulo: "M2",
+              fechaEmision: titleDate,
               archivoUrl: `${publicBaseUrl}/demo/documentos/${titleNumber}.pdf`,
               qrUrl: `${publicBaseUrl}/verificar/${estudiante.publicToken}`,
               estado: EstadoDocumento.VALIDADO,
@@ -508,15 +740,23 @@ async function main() {
         }
 
         if (globalStudentIndex % 5 === 1) {
-          const oldNumber = `HIST-${cetproSeed.codigoModular.replace("CET-", "")}-2025-${String(globalStudentIndex + 1).padStart(3, "0")}`;
+          const oldDate = new Date("2025-12-28T00:00:00.000Z");
+          const oldNumber = formatDocumentoModular({
+            correlativo: globalStudentIndex + 1,
+            codigoPrograma: programa.codigoProgramaCnof,
+            modulo: "M1",
+            dni: String(dni),
+            fechaEmision: oldDate
+          });
           await prisma.documentoAcademico.upsert({
             where: { cetproId_numeroDocumento: { cetproId: cetpro.id, numeroDocumento: oldNumber } },
             update: {
               estudianteId: estudiante.id,
               periodoAcademicoId: periodoHistorico.id,
               tipo: TipoDocumento.TITULO_AUXILIAR_TECNICO,
-              nombrePrograma: programa.nombre,
-              fechaEmision: new Date("2025-12-28T00:00:00.000Z"),
+              nombrePrograma: programa.nombrePrograma,
+              modulo: "M1",
+              fechaEmision: oldDate,
               archivoUrl: `${publicBaseUrl}/demo/documentos/${oldNumber}.pdf`,
               qrUrl: `${publicBaseUrl}/verificar/${estudiante.publicToken}`,
               estado: EstadoDocumento.VALIDADO,
@@ -528,8 +768,9 @@ async function main() {
               periodoAcademicoId: periodoHistorico.id,
               tipo: TipoDocumento.TITULO_AUXILIAR_TECNICO,
               numeroDocumento: oldNumber,
-              nombrePrograma: programa.nombre,
-              fechaEmision: new Date("2025-12-28T00:00:00.000Z"),
+              nombrePrograma: programa.nombrePrograma,
+              modulo: "M1",
+              fechaEmision: oldDate,
               archivoUrl: `${publicBaseUrl}/demo/documentos/${oldNumber}.pdf`,
               qrUrl: `${publicBaseUrl}/verificar/${estudiante.publicToken}`,
               estado: EstadoDocumento.VALIDADO,
@@ -548,21 +789,8 @@ async function main() {
   });
 
   const documentos = await prisma.documentoAcademico.findMany({
-    where: {
-      numeroDocumento: {
-        in: [
-          "CERT-0001-2026-001",
-          "CERT-0001-2026-003",
-          "CERT-0001-2026-004",
-          "CERT-0002-2026-007",
-          "CERT-0003-2026-014",
-          "CERT-0004-2026-020",
-          "CERT-0005-2026-026",
-          "CERT-0006-2026-032"
-        ]
-      }
-    },
-    orderBy: { numeroDocumento: "asc" }
+    orderBy: { numeroDocumento: "asc" },
+    take: 8
   });
 
   await prisma.auditoria.createMany({
@@ -608,7 +836,7 @@ async function main() {
     prisma.cetpro.count(),
     prisma.usuario.count(),
     prisma.periodoAcademico.count(),
-    prisma.programaEstudio.count(),
+    prisma.planEstudio.count(),
     prisma.estudiante.count(),
     prisma.documentoAcademico.count()
   ]);

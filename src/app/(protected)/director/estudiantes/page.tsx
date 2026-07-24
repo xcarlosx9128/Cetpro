@@ -1,5 +1,5 @@
-import { Rol } from "@prisma/client";
-import { Plus, QrCode, Search } from "lucide-react";
+import { EstadoSolicitudMatricula, Rol } from "@prisma/client";
+import { Plus, QrCode, Search, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -20,37 +20,66 @@ export default async function DirectorEstudiantesPage({ searchParams }: Props) {
   const params = (await searchParams) ?? {};
   const q = typeof params.q === "string" ? params.q.trim() : "";
 
-  const estudiantes = await prisma.estudiante.findMany({
-    where: {
-      cetproId: user.cetproId,
-      ...(q
-        ? {
-            OR: [
-              { dni: { contains: q } },
-              { nombres: { contains: q, mode: "insensitive" } },
-              { apellidos: { contains: q, mode: "insensitive" } }
-            ]
+  const [estudiantes, solicitudesPendientes] = await Promise.all([
+    prisma.estudiante.findMany({
+      where: {
+        cetproId: user.cetproId,
+        ...(q
+          ? {
+              OR: [
+                { dni: { contains: q } },
+                { nombres: { contains: q, mode: "insensitive" } },
+                { apellidos: { contains: q, mode: "insensitive" } },
+                { planEstudio: { codigoProgramaCnof: { contains: q, mode: "insensitive" } } },
+                { planEstudio: { nombrePrograma: { contains: q, mode: "insensitive" } } }
+              ]
+            }
+          : {})
+      },
+      include: {
+        planEstudio: true,
+        cicloProgramaEstudio: {
+          include: { cicloAcademico: true }
+        },
+        cicloProgramaGrupo: {
+          include: {
+            docente: {
+              select: {
+                nombres: true,
+                apellidos: true
+              }
+            }
           }
-        : {})
-    },
-    include: {
-      programaEstudio: true,
-      _count: { select: { documentos: true } }
-    },
-    orderBy: [{ apellidos: "asc" }, { nombres: "asc" }]
-  });
+        },
+        _count: { select: { documentos: true } }
+      },
+      orderBy: [{ apellidos: "asc" }, { nombres: "asc" }]
+    }),
+    prisma.solicitudMatricula.count({
+      where: {
+        cetproId: user.cetproId,
+        estado: EstadoSolicitudMatricula.PENDIENTE
+      }
+    })
+  ]);
 
   return (
     <>
       <PageHeader
         title="Estudiantes"
         description="Registro y busqueda de estudiantes del CETPRO."
-        action={
-          <Link href="/director/estudiantes/nuevo" className="btn-primary">
-            <Plus className="h-4 w-4" />
-            Nuevo
-          </Link>
-        }
+        action={(
+          <div className="flex flex-wrap gap-2">
+            <Link href="/director/matriculas" className="btn-secondary">
+              <UserCheck className="h-4 w-4" />
+              Validar matrículas{solicitudesPendientes ? ` (${solicitudesPendientes})` : ""}
+            </Link>
+            <Link href="/director/estudiantes/nuevo" className="btn-primary">
+              <Plus className="h-4 w-4" />
+              Nuevo
+            </Link>
+          </div>
+        )}
       />
 
       <form className="mb-4 flex gap-2">
@@ -69,7 +98,8 @@ export default async function DirectorEstudiantesPage({ searchParams }: Props) {
                 <th>Estudiante</th>
                 <th>DNI</th>
                 <th>Programa</th>
-                <th>Certificaciones</th>
+                <th>Grupo</th>
+                <th>Documentos</th>
                 <th>Estado</th>
                 <th>Acciones</th>
               </tr>
@@ -79,15 +109,32 @@ export default async function DirectorEstudiantesPage({ searchParams }: Props) {
                 <tr key={estudiante.id}>
                   <td className="font-medium text-ink-900">{fullName(estudiante)}</td>
                   <td>{estudiante.dni}</td>
-                  <td>{estudiante.programaEstudio.nombre}</td>
+                  <td>
+                    <p className="font-mono text-xs font-semibold text-ink-500">{estudiante.planEstudio.codigoProgramaCnof}</p>
+                    <p>{estudiante.planEstudio.nombrePrograma}</p>
+                  </td>
+                  <td>
+                    <p>{estudiante.cicloProgramaEstudio?.cicloAcademico.nombre ?? "Sin ciclo"}</p>
+                    <p className="text-xs font-semibold text-ink-500">
+                      Grupo {estudiante.numeroGrupo}
+                      {estudiante.cicloProgramaGrupo ? ` / M${estudiante.cicloProgramaGrupo.numeroModulo}` : ""}
+                    </p>
+                    {estudiante.cicloProgramaGrupo?.docente ? (
+                      <p className="text-xs text-ink-500">
+                        {estudiante.cicloProgramaGrupo.docente.apellidos}, {estudiante.cicloProgramaGrupo.docente.nombres}
+                      </p>
+                    ) : null}
+                  </td>
                   <td>{estudiante._count.documentos}</td>
                   <td><StatusBadge active={estudiante.estado} /></td>
-                  <td className="flex flex-wrap gap-2">
-                    <Link href={`/director/estudiantes/${estudiante.id}`} className="btn-secondary">Detalle</Link>
-                    <Link href={`/director/qr/${estudiante.id}`} className="btn-secondary" title="Generar QR">
-                      <QrCode className="h-4 w-4" />
-                      QR
-                    </Link>
+                  <td>
+                    <div className="flex flex-wrap gap-2">
+                      <Link href={`/director/estudiantes/${estudiante.id}`} className="btn-secondary">Detalle</Link>
+                      <Link href={`/director/qr/${estudiante.id}`} className="btn-secondary" title="Generar QR">
+                        <QrCode className="h-4 w-4" />
+                        QR
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               ))}

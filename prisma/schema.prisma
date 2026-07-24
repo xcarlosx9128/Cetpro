@@ -10,6 +10,7 @@ datasource db {
 enum Rol {
   ADMINISTRADOR
   DIRECTOR
+  DOCENTE
   ESPECIALISTA_UGEL
   ESPECIALISTA_DREL
 }
@@ -27,6 +28,12 @@ enum EstadoDocumento {
   ANULADO
 }
 
+enum EstadoSolicitudMatricula {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+}
+
 model Ugel {
   id        String   @id @default(cuid())
   nombre    String
@@ -40,22 +47,24 @@ model Ugel {
 }
 
 model Cetpro {
-  id             String   @id @default(cuid())
-  ugelId         String
-  codigoModular  String   @unique
-  nombre         String
-  direccion      String
-  distrito       String
-  provincia      String
-  estado         Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String   @id @default(cuid())
+  ugelId        String
+  codigoModular String   @unique
+  nombre        String
+  direccion     String
+  distrito      String
+  provincia     String
+  logoUrl       String?  @map("logo_url")
+  estado        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  ugel       Ugel                 @relation(fields: [ugelId], references: [id])
-  usuarios   Usuario[]
-  programas  ProgramaEstudio[]
-  estudiantes Estudiante[]
-  documentos DocumentoAcademico[]
+  ugel                 Ugel                 @relation(fields: [ugelId], references: [id])
+  usuarios             Usuario[]
+  estudiantes          Estudiante[]
+  documentos           DocumentoAcademico[]
+  ciclos               CicloAcademico[]
+  solicitudesMatricula SolicitudMatricula[]
 
   @@index([ugelId])
 }
@@ -75,9 +84,12 @@ model Usuario {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  cetpro     Cetpro?     @relation(fields: [cetproId], references: [id])
-  ugel       Ugel?       @relation(fields: [ugelId], references: [id])
-  auditorias Auditoria[]
+  cetpro                        Cetpro?              @relation(fields: [cetproId], references: [id])
+  ugel                          Ugel?                @relation(fields: [ugelId], references: [id])
+  auditorias                    Auditoria[]
+  gruposDocente                 CicloProgramaGrupo[] @relation("GrupoDocente")
+  solicitudesMatriculaCreadas   SolicitudMatricula[] @relation("SolicitudesMatriculaCreadas")
+  solicitudesMatriculaRevisadas SolicitudMatricula[] @relation("SolicitudesMatriculaRevisadas")
 
   @@index([cetproId])
   @@index([ugelId])
@@ -85,55 +97,280 @@ model Usuario {
 }
 
 model PeriodoAcademico {
-  id                           String   @id @default(cuid())
-  nombre                       String
-  fechaInicio                  DateTime
-  fechaFin                     DateTime
-  diasRegistroCertificaciones  Int      @default(15)
-  estado                       Boolean  @default(true)
-  createdAt                    DateTime @default(now())
-  updatedAt                    DateTime @updatedAt
+  id                          String   @id @default(cuid())
+  nombre                      String
+  fechaInicio                 DateTime
+  fechaFin                    DateTime
+  diasRegistroCertificaciones Int      @default(15)
+  estado                      Boolean  @default(true)
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
 
   documentos DocumentoAcademico[]
 }
 
-model ProgramaEstudio {
-  id        String   @id @default(cuid())
-  cetproId  String
-  nombre    String
-  nivel     String
-  estado    Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+model CnofTablaCompleta {
+  codigoSector       String        @map("codigo_sector")
+  sectorNombre       String        @map("sector_nombre")
+  codigoFamilia      String        @map("codigo_familia")
+  familiaProductiva  String        @map("familia_productiva")
+  division           String
+  codigoBase         String        @unique @default(dbgenerated()) @map("codigo_base")
+  actividadEconomica String        @map("actividad_economica")
+  planes             PlanEstudio[]
 
-  cetpro      Cetpro       @relation(fields: [cetproId], references: [id])
-  estudiantes Estudiante[]
+  @@id([codigoSector, codigoFamilia, division])
+  @@index([codigoSector])
+  @@index([codigoFamilia])
+  @@map("cnof_tabla_completa")
+}
 
-  @@index([cetproId])
+model NivelFormacion {
+  id     Int    @id
+  nombre String @unique
+
+  planes PlanEstudio[]
+
+  @@map("nivel_formacion")
+}
+
+model PlanEstudio {
+  codigoProgramaCnof  String   @id @default(dbgenerated()) @map("codigo_programa_cnof")
+  codigoBase          String   @map("codigo_base")
+  nivelFormacionId    Int      @map("nivel_formacion")
+  correlativoPrograma String   @map("correlativo_programa")
+  nombrePrograma      String   @map("nombre_programa")
+  grupoActividad      String?  @map("grupo_actividad")
+  fuentePagina        String?  @map("fuente_pagina")
+  estado              Boolean  @default(true)
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  actividad      CnofTablaCompleta      @relation(fields: [codigoBase], references: [codigoBase])
+  nivelFormacion NivelFormacion         @relation(fields: [nivelFormacionId], references: [id])
+  modulos        PlanEstudioModulo[]
+  ciclosApertura CicloProgramaEstudio[]
+  estudiantes    Estudiante[]
+
+  @@unique([codigoBase, nivelFormacionId, correlativoPrograma])
+  @@index([codigoBase])
+  @@index([nivelFormacionId])
+  @@map("plan_estudio")
+}
+
+model PlanEstudioModulo {
+  id                 String   @id @default(cuid())
+  codigoProgramaCnof String   @map("codigo_programa_cnof")
+  numeroModulo       Int      @map("numero_modulo")
+  nombreModulo       String   @map("nombre_modulo")
+  estado             Boolean  @default(true)
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  planEstudio PlanEstudio               @relation(fields: [codigoProgramaCnof], references: [codigoProgramaCnof])
+  unidades    PlanEstudioModuloUnidad[]
+  documentos  DocumentoAcademico[]
+
+  @@unique([codigoProgramaCnof, numeroModulo])
+  @@index([codigoProgramaCnof])
+  @@map("plan_estudio_modulo")
+}
+
+model PlanEstudioModuloUnidad {
+  id                  String   @id @default(cuid())
+  planEstudioModuloId String   @map("plan_estudio_modulo_id")
+  orden               Int
+  unidadCompetencia   String   @map("unidad_competencia")
+  unidadDidactica     String   @map("unidad_didactica")
+  creditos            Int
+  horas               Int
+  capacidades         String
+  estado              Boolean  @default(true)
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  modulo         PlanEstudioModulo    @relation(fields: [planEstudioModuloId], references: [id])
+  calificaciones CalificacionModulo[]
+
+  @@unique([planEstudioModuloId, orden])
+  @@index([planEstudioModuloId])
+  @@map("plan_estudio_modulo_unidad")
+}
+
+model CicloAcademico {
+  id          String   @id @default(cuid())
+  cetproId    String   @map("cetpro_id")
+  nombre      String
+  fechaInicio DateTime @map("fecha_inicio")
+  fechaFin    DateTime @map("fecha_fin")
+  estado      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  cetpro    Cetpro                 @relation(fields: [cetproId], references: [id])
+  programas CicloProgramaEstudio[]
+
   @@unique([cetproId, nombre])
+  @@index([cetproId])
+  @@map("ciclo_academico")
+}
+
+model CicloProgramaEstudio {
+  id                 String   @id @default(cuid())
+  cicloAcademicoId   String   @map("ciclo_academico_id")
+  codigoProgramaCnof String   @map("codigo_programa_cnof")
+  cantidadGrupos     Int      @default(1) @map("cantidad_grupos")
+  estado             Boolean  @default(true)
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  cicloAcademico CicloAcademico        @relation(fields: [cicloAcademicoId], references: [id])
+  planEstudio    PlanEstudio           @relation(fields: [codigoProgramaCnof], references: [codigoProgramaCnof])
+  grupos         CicloProgramaGrupo[]
+  estudiantes    Estudiante[]
+  matriculas     EstudianteMatricula[]
+
+  @@unique([cicloAcademicoId, codigoProgramaCnof])
+  @@index([codigoProgramaCnof])
+  @@map("ciclo_programa_estudio")
+}
+
+model CicloProgramaGrupo {
+  id                     String   @id @default(cuid())
+  cicloProgramaEstudioId String   @map("ciclo_programa_estudio_id")
+  docenteId              String?  @map("docente_id")
+  numeroGrupo            Int      @map("numero_grupo")
+  numeroModulo           Int      @map("numero_modulo")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  cicloProgramaEstudio CicloProgramaEstudio  @relation(fields: [cicloProgramaEstudioId], references: [id])
+  docente              Usuario?              @relation("GrupoDocente", fields: [docenteId], references: [id])
+  estudiantes          Estudiante[]
+  matriculas           EstudianteMatricula[]
+  solicitudesMatricula SolicitudMatricula[]
+  calificaciones       CalificacionModulo[]
+
+  @@unique([cicloProgramaEstudioId, numeroGrupo])
+  @@index([cicloProgramaEstudioId, numeroModulo])
+  @@index([docenteId])
+  @@map("ciclo_programa_grupo")
 }
 
 model Estudiante {
-  id                String    @id @default(cuid())
-  cetproId          String
-  programaEstudioId String
-  dni               String
-  nombres           String
-  apellidos         String
-  fechaNacimiento   DateTime?
-  publicToken       String    @unique @default(uuid())
-  estado            Boolean   @default(true)
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  id                     String    @id @default(cuid())
+  cetproId               String
+  codigoProgramaCnof     String    @map("codigo_programa_cnof")
+  cicloProgramaEstudioId String?   @map("ciclo_programa_estudio_id")
+  cicloProgramaGrupoId   String?   @map("ciclo_programa_grupo_id")
+  numeroGrupo            Int       @default(1) @map("numero_grupo")
+  dni                    String
+  nombres                String
+  apellidos              String
+  fechaNacimiento        DateTime?
+  fotoUrl                String?   @map("foto_url")
+  publicToken            String    @unique @default(uuid())
+  estado                 Boolean   @default(true)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
-  cetpro          Cetpro               @relation(fields: [cetproId], references: [id])
-  programaEstudio ProgramaEstudio      @relation(fields: [programaEstudioId], references: [id])
-  documentos      DocumentoAcademico[]
+  cetpro               Cetpro                @relation(fields: [cetproId], references: [id])
+  planEstudio          PlanEstudio           @relation(fields: [codigoProgramaCnof], references: [codigoProgramaCnof])
+  cicloProgramaEstudio CicloProgramaEstudio? @relation(fields: [cicloProgramaEstudioId], references: [id])
+  cicloProgramaGrupo   CicloProgramaGrupo?   @relation(fields: [cicloProgramaGrupoId], references: [id])
+  documentos           DocumentoAcademico[]
+  calificaciones       CalificacionModulo[]
+  matriculas           EstudianteMatricula[]
+  solicitudesMatricula SolicitudMatricula[]
 
-  @@index([cetproId])
-  @@index([programaEstudioId])
-  @@index([dni])
   @@unique([cetproId, dni])
+  @@index([cetproId])
+  @@index([codigoProgramaCnof])
+  @@index([cicloProgramaEstudioId])
+  @@index([cicloProgramaGrupoId])
+  @@index([cicloProgramaEstudioId, numeroGrupo])
+  @@index([dni])
+}
+
+model EstudianteMatricula {
+  id                     String   @id @default(cuid())
+  estudianteId           String   @map("estudiante_id")
+  cicloProgramaEstudioId String   @map("ciclo_programa_estudio_id")
+  cicloProgramaGrupoId   String   @map("ciclo_programa_grupo_id")
+  numeroGrupo            Int      @map("numero_grupo")
+  estado                 Boolean  @default(true)
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  estudiante           Estudiante           @relation(fields: [estudianteId], references: [id])
+  cicloProgramaEstudio CicloProgramaEstudio @relation(fields: [cicloProgramaEstudioId], references: [id])
+  cicloProgramaGrupo   CicloProgramaGrupo   @relation(fields: [cicloProgramaGrupoId], references: [id])
+  solicitudesMatricula SolicitudMatricula[]
+
+  @@unique([estudianteId, cicloProgramaGrupoId])
+  @@index([estudianteId])
+  @@index([cicloProgramaEstudioId])
+  @@index([cicloProgramaGrupoId])
+  @@index([estado])
+  @@map("estudiante_matricula")
+}
+
+model SolicitudMatricula {
+  id                   String                   @id @default(cuid())
+  cetproId             String                   @map("cetpro_id")
+  cicloProgramaGrupoId String?                  @map("ciclo_programa_grupo_id")
+  solicitadoPorId      String                   @map("solicitado_por_id")
+  revisadoPorId        String?                  @map("revisado_por_id")
+  estudianteId         String?                  @map("estudiante_id")
+  matriculaId          String?                  @map("matricula_id")
+  dni                  String                   @db.VarChar(8)
+  nombres              String
+  apellidos            String
+  fechaNacimiento      DateTime?                @map("fecha_nacimiento")
+  codigoProgramaCnof   String                   @map("codigo_programa_cnof")
+  numeroGrupo          Int                      @map("numero_grupo")
+  numeroModulo         Int                      @map("numero_modulo")
+  observacionDocente   String?                  @map("observacion_docente")
+  observacionRevision  String?                  @map("observacion_revision")
+  estado               EstadoSolicitudMatricula @default(PENDIENTE)
+  clavePendiente       String?                  @unique @map("clave_pendiente")
+  revisadoAt           DateTime?                @map("revisado_at")
+  createdAt            DateTime                 @default(now()) @map("created_at")
+  updatedAt            DateTime                 @updatedAt @map("updated_at")
+
+  cetpro        Cetpro               @relation(fields: [cetproId], references: [id], onDelete: Restrict)
+  grupo         CicloProgramaGrupo?  @relation(fields: [cicloProgramaGrupoId], references: [id], onDelete: SetNull)
+  solicitadoPor Usuario              @relation("SolicitudesMatriculaCreadas", fields: [solicitadoPorId], references: [id], onDelete: Restrict)
+  revisadoPor   Usuario?             @relation("SolicitudesMatriculaRevisadas", fields: [revisadoPorId], references: [id], onDelete: Restrict)
+  estudiante    Estudiante?          @relation(fields: [estudianteId], references: [id], onDelete: Restrict)
+  matricula     EstudianteMatricula? @relation(fields: [matriculaId], references: [id], onDelete: Restrict)
+
+  @@index([cetproId, estado, createdAt])
+  @@index([solicitadoPorId, estado])
+  @@index([cicloProgramaGrupoId, estado])
+  @@index([dni])
+  @@index([estudianteId])
+  @@index([matriculaId])
+  @@map("solicitud_matricula")
+}
+
+model CalificacionModulo {
+  id                        String   @id @default(cuid())
+  estudianteId              String
+  cicloProgramaGrupoId      String   @map("ciclo_programa_grupo_id")
+  planEstudioModuloUnidadId String   @map("plan_estudio_modulo_unidad_id")
+  calificacion              Int?
+  createdAt                 DateTime @default(now()) @map("created_at")
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+
+  estudiante Estudiante              @relation(fields: [estudianteId], references: [id])
+  grupo      CicloProgramaGrupo      @relation(fields: [cicloProgramaGrupoId], references: [id])
+  unidad     PlanEstudioModuloUnidad @relation(fields: [planEstudioModuloUnidadId], references: [id])
+
+  @@unique([estudianteId, cicloProgramaGrupoId, planEstudioModuloUnidadId])
+  @@index([cicloProgramaGrupoId])
+  @@index([planEstudioModuloUnidadId])
+  @@map("calificacion_modulo")
 }
 
 model DocumentoAcademico {
@@ -144,6 +381,11 @@ model DocumentoAcademico {
   tipo                TipoDocumento
   numeroDocumento     String
   nombrePrograma      String
+  planEstudioModuloId String?         @map("plan_estudio_modulo_id")
+  modulo              String?
+  nombreModulo        String?         @map("nombre_modulo")
+  codigoRegistroUgel  String?         @map("codigo_registro_ugel")
+  codigoResolucionRgr String?         @map("codigo_resolucion_rgr")
   fechaEmision        DateTime
   archivoUrl          String?
   qrUrl               String?
@@ -152,26 +394,28 @@ model DocumentoAcademico {
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
-  estudiante       Estudiante        @relation(fields: [estudianteId], references: [id])
-  cetpro           Cetpro            @relation(fields: [cetproId], references: [id])
-  periodoAcademico PeriodoAcademico @relation(fields: [periodoAcademicoId], references: [id])
+  estudiante        Estudiante         @relation(fields: [estudianteId], references: [id])
+  cetpro            Cetpro             @relation(fields: [cetproId], references: [id])
+  periodoAcademico  PeriodoAcademico   @relation(fields: [periodoAcademicoId], references: [id])
+  planEstudioModulo PlanEstudioModulo? @relation(fields: [planEstudioModuloId], references: [id])
 
+  @@unique([cetproId, numeroDocumento])
   @@index([estudianteId])
   @@index([cetproId])
   @@index([periodoAcademicoId])
+  @@index([planEstudioModuloId])
   @@index([tipo])
   @@index([estado])
-  @@unique([cetproId, numeroDocumento])
 }
 
 model Auditoria {
-  id             String   @id @default(cuid())
-  usuarioId      String
-  accion         String
-  tablaAfectada  String
-  registroId     String
-  detalle        String
-  createdAt      DateTime @default(now())
+  id            String   @id @default(cuid())
+  usuarioId     String
+  accion        String
+  tablaAfectada String
+  registroId    String
+  detalle       String
+  createdAt     DateTime @default(now())
 
   usuario Usuario @relation(fields: [usuarioId], references: [id])
 

@@ -13,7 +13,8 @@ import {
   parseId,
   periodoSchema,
   ugelSchema,
-  usuarioSchema
+  usuarioSchema,
+  usuarioUpdateSchema
 } from "@/lib/validation";
 
 export async function createUgel(formData: FormData) {
@@ -79,7 +80,7 @@ export async function createUsuario(formData: FormData) {
       correo: parsed.correo,
       celular: parsed.celular,
       rol: parsed.rol,
-      cetproId: parsed.rol === Rol.DIRECTOR ? parsed.cetproId : null,
+      cetproId: parsed.rol === Rol.DIRECTOR || parsed.rol === Rol.DOCENTE ? parsed.cetproId : null,
       ugelId: parsed.rol === Rol.ESPECIALISTA_UGEL ? parsed.ugelId : null,
       passwordHash: await bcrypt.hash(parsed.password, 12)
     }
@@ -97,8 +98,51 @@ export async function toggleUsuario(formData: FormData) {
   const user = await requireUser([Rol.ADMINISTRADOR]);
   const id = parseId(formData);
   const current = await prisma.usuario.findUniqueOrThrow({ where: { id } });
+  if (id === user.id && current.estado) {
+    throw new Error("No puedes desactivar la cuenta con la que tienes la sesion iniciada.");
+  }
   await prisma.usuario.update({ where: { id }, data: { estado: !current.estado } });
   await audit(user, { accion: current.estado ? "DESACTIVAR" : "ACTIVAR", tablaAfectada: "Usuario", registroId: id });
+  revalidatePath("/admin/usuarios");
+}
+
+export async function updateUsuario(formData: FormData) {
+  const user = await requireUser([Rol.ADMINISTRADOR]);
+  const id = parseId(formData);
+  const parsed = parseForm(usuarioUpdateSchema, formData);
+  const current = await prisma.usuario.findUniqueOrThrow({ where: { id } });
+
+  if (id === user.id && parsed.rol !== Rol.ADMINISTRADOR) {
+    throw new Error("No puedes cambiar el rol de la cuenta con la que tienes la sesion iniciada.");
+  }
+
+  const passwordHash = parsed.password ? await bcrypt.hash(parsed.password, 12) : current.passwordHash;
+  await prisma.usuario.update({
+    where: { id },
+    data: {
+      dni: parsed.dni,
+      nombres: parsed.nombres,
+      apellidos: parsed.apellidos,
+      correo: parsed.correo,
+      celular: parsed.celular,
+      rol: parsed.rol,
+      cetproId: parsed.rol === Rol.DIRECTOR || parsed.rol === Rol.DOCENTE ? parsed.cetproId : null,
+      ugelId: parsed.rol === Rol.ESPECIALISTA_UGEL ? parsed.ugelId : null,
+      passwordHash
+    }
+  });
+  await audit(user, {
+    accion: "EDITAR",
+    tablaAfectada: "Usuario",
+    registroId: id,
+    detalle: {
+      dni: parsed.dni,
+      correo: parsed.correo,
+      rolAnterior: current.rol,
+      rol: parsed.rol,
+      contrasenaActualizada: Boolean(parsed.password)
+    }
+  });
   revalidatePath("/admin/usuarios");
 }
 

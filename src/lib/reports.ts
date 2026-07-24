@@ -8,7 +8,7 @@ export type ReportFilters = {
   ugelId?: string;
   cetproId?: string;
   periodoAcademicoId?: string;
-  programaEstudioId?: string;
+  codigoProgramaCnof?: string;
   tipo?: string;
   estado?: string;
   q?: string;
@@ -23,7 +23,7 @@ export function normalizeFilters(searchParams: Record<string, string | string[] 
     ugelId: get("ugelId") || undefined,
     cetproId: get("cetproId") || undefined,
     periodoAcademicoId: get("periodoAcademicoId") || undefined,
-    programaEstudioId: get("programaEstudioId") || undefined,
+    codigoProgramaCnof: get("codigoProgramaCnof") || undefined,
     tipo: get("tipo") || undefined,
     estado: get("estado") || undefined,
     q: get("q") || undefined
@@ -42,13 +42,15 @@ export function reportDocumentoWhere(user: CurrentUser, filters: ReportFilters):
   if (filters.estado && Object.values(EstadoDocumento).includes(filters.estado as EstadoDocumento)) {
     and.push({ estado: filters.estado as EstadoDocumento });
   }
-  if (filters.programaEstudioId) {
-    and.push({ estudiante: { programaEstudioId: filters.programaEstudioId } });
+  if (filters.codigoProgramaCnof) {
+    and.push({ estudiante: { codigoProgramaCnof: filters.codigoProgramaCnof } });
   }
   if (filters.q) {
     and.push({
       OR: [
         { numeroDocumento: { contains: filters.q, mode: "insensitive" } },
+        { estudiante: { planEstudio: { codigoProgramaCnof: { contains: filters.q, mode: "insensitive" } } } },
+        { estudiante: { planEstudio: { nombrePrograma: { contains: filters.q, mode: "insensitive" } } } },
         { estudiante: { dni: { contains: filters.q } } },
         { estudiante: { nombres: { contains: filters.q, mode: "insensitive" } } },
         { estudiante: { apellidos: { contains: filters.q, mode: "insensitive" } } }
@@ -63,13 +65,15 @@ export function reportEstudianteWhere(user: CurrentUser, filters: ReportFilters)
   const and: Prisma.EstudianteWhereInput[] = [estudianteScope(user)];
   if (filters.ugelId) and.push({ cetpro: { ugelId: filters.ugelId } });
   if (filters.cetproId) and.push({ cetproId: filters.cetproId });
-  if (filters.programaEstudioId) and.push({ programaEstudioId: filters.programaEstudioId });
+  if (filters.codigoProgramaCnof) and.push({ codigoProgramaCnof: filters.codigoProgramaCnof });
   if (filters.q) {
     and.push({
       OR: [
         { dni: { contains: filters.q } },
         { nombres: { contains: filters.q, mode: "insensitive" } },
-        { apellidos: { contains: filters.q, mode: "insensitive" } }
+        { apellidos: { contains: filters.q, mode: "insensitive" } },
+        { planEstudio: { codigoProgramaCnof: { contains: filters.q, mode: "insensitive" } } },
+        { planEstudio: { nombrePrograma: { contains: filters.q, mode: "insensitive" } } }
       ]
     });
   }
@@ -81,7 +85,7 @@ export async function getReportOptions(user: CurrentUser) {
     prisma.ugel.findMany({ where: user.rol === "ESPECIALISTA_UGEL" ? { id: user.ugelId ?? "" } : {}, orderBy: { nombre: "asc" } }),
     prisma.cetpro.findMany({ where: user.rol === "ESPECIALISTA_UGEL" ? { ugelId: user.ugelId ?? "" } : user.rol === "DIRECTOR" ? { id: user.cetproId ?? "" } : {}, orderBy: { nombre: "asc" } }),
     prisma.periodoAcademico.findMany({ orderBy: { fechaInicio: "desc" } }),
-    prisma.programaEstudio.findMany({ where: user.rol === "DIRECTOR" ? { cetproId: user.cetproId ?? "" } : user.rol === "ESPECIALISTA_UGEL" ? { cetpro: { ugelId: user.ugelId ?? "" } } : {}, orderBy: { nombre: "asc" } })
+    prisma.planEstudio.findMany({ where: { estado: true }, orderBy: { codigoProgramaCnof: "asc" } })
   ]);
 
   return { ugeles, cetpros, periodos, programas };
@@ -105,7 +109,7 @@ export async function getStudentReport(user: CurrentUser, filters: ReportFilters
     where: reportEstudianteWhere(user, filters),
     include: {
       cetpro: { include: { ugel: true } },
-      programaEstudio: true,
+      planEstudio: true,
       _count: {
         select: {
           documentos: true

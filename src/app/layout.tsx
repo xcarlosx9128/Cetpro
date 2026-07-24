@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "CETPRO QR",
-  description: "Registro y verificacion publica de certificados y titulos CETPRO"
+  description: "Registro y verificación pública de certificados y títulos CETPRO"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

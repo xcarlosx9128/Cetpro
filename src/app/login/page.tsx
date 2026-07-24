@@ -11,21 +11,26 @@ export default async function LoginPage() {
   const showDemoCredentials = process.env.NODE_ENV !== "production";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-ink-50 px-4 py-10">
-      <section className="w-full max-w-md rounded-lg border border-ink-100 bg-white p-6 shadow-soft">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-md bg-brand-600 text-white">
-            <QrCode className="h-6 w-6" />
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-12 sm:py-16">
+      <div className="pointer-events-none absolute -left-24 top-16 -z-10 h-72 w-72 rounded-full bg-brand-100/70 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 bottom-0 -z-10 h-80 w-80 rounded-full bg-brand-50 blur-3xl" />
+
+      <section className="surface relative w-full max-w-md overflow-hidden p-6 shadow-lift sm:p-8">
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 via-brand-600 to-brand-800" />
+        <div className="mb-7 flex items-center gap-4">
+          <span className="icon-tile h-14 w-14 bg-brand-600 text-white ring-brand-600">
+            <QrCode className="h-7 w-7" aria-hidden="true" />
           </span>
-          <div>
-            <h1 className="text-xl font-bold text-ink-900">CETPRO QR</h1>
-            <p className="text-sm text-ink-500">Acceso institucional</p>
+          <div className="min-w-0">
+            <p className="eyebrow">Acceso institucional</p>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">CETPRO QR</h1>
           </div>
         </div>
         <LoginForm />
         {showDemoCredentials ? (
-          <div className="mt-5 rounded-md bg-ink-50 p-3 text-xs leading-5 text-ink-500">
-            Admin demo: admin@drel.gob.pe / Admin123!
+          <div className="surface-muted mt-6 p-4 text-xs leading-5 text-ink-600">
+            <p className="font-bold text-ink-800">Credenciales de demostración</p>
+            <p className="mt-1 break-words font-mono">admin@drel.gob.pe / Admin123!</p>
           </div>
         ) : null}
       </section>

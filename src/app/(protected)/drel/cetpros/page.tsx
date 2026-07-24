@@ -9,9 +9,10 @@ import { requireUser } from "@/lib/session";
 export default async function DrelCetprosPage() {
   await requireUser([Rol.ESPECIALISTA_DREL]);
   const cetpros = await prisma.cetpro.findMany({
+    where: { estado: true },
     include: {
       ugel: true,
-      _count: { select: { estudiantes: true, documentos: true, programas: true } }
+      _count: { select: { estudiantes: true, documentos: true, ciclos: true } }
     },
     orderBy: [{ ugel: { nombre: "asc" } }, { nombre: "asc" }]
   });
@@ -27,7 +28,7 @@ export default async function DrelCetprosPage() {
                 <th>Codigo</th>
                 <th>CETPRO</th>
                 <th>UGEL</th>
-                <th>Programas</th>
+                <th>Ciclos</th>
                 <th>Estudiantes</th>
                 <th>Documentos</th>
                 <th>Estado</th>
@@ -39,7 +40,7 @@ export default async function DrelCetprosPage() {
                   <td className="font-mono text-xs">{cetpro.codigoModular}</td>
                   <td className="font-medium text-ink-900">{cetpro.nombre}</td>
                   <td>{cetpro.ugel.nombre}</td>
-                  <td>{cetpro._count.programas}</td>
+                  <td>{cetpro._count.ciclos}</td>
                   <td>{cetpro._count.estudiantes}</td>
                   <td>{cetpro._count.documentos}</td>
                   <td><StatusBadge active={cetpro.estado} /></td>

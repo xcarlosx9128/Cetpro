@@ -15,7 +15,14 @@ const allowedDevOrigins = [
 ].filter((origin): origin is string => Boolean(origin));
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins
+  allowedDevOrigins,
+  experimental: {
+    // Student photos are validated at 5 MB in the server action. Leave room
+    // for the multipart fields that Next.js includes alongside the file.
+    serverActions: {
+      bodySizeLimit: "6mb"
+    }
+  }
 };
 
 export default nextConfig;

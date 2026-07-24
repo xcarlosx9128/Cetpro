@@ -1,0 +1,1 @@
+ALTER TABLE "Estudiante" ADD COLUMN "foto_url" TEXT;

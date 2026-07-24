@@ -9,9 +9,9 @@ import { requireUser } from "@/lib/session";
 export default async function UgelCetprosPage() {
   const user = await requireUser([Rol.ESPECIALISTA_UGEL]);
   const cetpros = await prisma.cetpro.findMany({
-    where: { ugelId: user.ugelId ?? "__sin_acceso__" },
+    where: { ugelId: user.ugelId ?? "__sin_acceso__", estado: true },
     include: {
-      _count: { select: { estudiantes: true, documentos: true, programas: true } }
+      _count: { select: { estudiantes: true, documentos: true, ciclos: true } }
     },
     orderBy: { nombre: "asc" }
   });
@@ -27,7 +27,7 @@ export default async function UgelCetprosPage() {
                 <th>Codigo</th>
                 <th>CETPRO</th>
                 <th>Ubicacion</th>
-                <th>Programas</th>
+                <th>Ciclos</th>
                 <th>Estudiantes</th>
                 <th>Documentos</th>
                 <th>Estado</th>
@@ -39,7 +39,7 @@ export default async function UgelCetprosPage() {
                   <td className="font-mono text-xs">{cetpro.codigoModular}</td>
                   <td className="font-medium text-ink-900">{cetpro.nombre}</td>
                   <td>{cetpro.distrito}, {cetpro.provincia}</td>
-                  <td>{cetpro._count.programas}</td>
+                  <td>{cetpro._count.ciclos}</td>
                   <td>{cetpro._count.estudiantes}</td>
                   <td>{cetpro._count.documentos}</td>
                   <td><StatusBadge active={cetpro.estado} /></td>

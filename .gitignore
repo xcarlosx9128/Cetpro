@@ -11,6 +11,9 @@ out/
 build/
 dist/
 
+# Runtime uploads (stored in Supabase Storage in production)
+public/uploads/
+
 # Tests and coverage
 coverage/
 

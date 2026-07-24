@@ -2,31 +2,64 @@ import { Rol } from "@prisma/client";
 import { Save } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import { MatriculaFields, type MatriculaAperturaOption } from "@/components/matricula-fields";
 import { PageHeader } from "@/components/page-header";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { createEstudiante } from "@/server/actions/director";
 
-export default async function NuevoEstudiantePage() {
+type Props = {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function NuevoEstudiantePage({ searchParams }: Props) {
   const user = await requireUser([Rol.DIRECTOR]);
   if (!user.cetproId) notFound();
-  const programas = await prisma.programaEstudio.findMany({
-    where: { cetproId: user.cetproId, estado: true },
-    orderBy: { nombre: "asc" }
+  const params = (await searchParams) ?? {};
+  const error = typeof params.error === "string" ? params.error : "";
+  const aperturas = await prisma.cicloProgramaEstudio.findMany({
+    where: {
+      estado: true,
+      cicloAcademico: { cetproId: user.cetproId, estado: true }
+    },
+    include: {
+      grupos: {
+        include: {
+          docente: {
+            select: {
+              nombres: true,
+              apellidos: true
+            }
+          }
+        },
+        orderBy: { numeroGrupo: "asc" }
+      },
+      cicloAcademico: true,
+      planEstudio: { include: { nivelFormacion: true } }
+    },
+    orderBy: [{ cicloAcademico: { fechaInicio: "desc" } }, { codigoProgramaCnof: "asc" }]
   });
+  const aperturaOptions: MatriculaAperturaOption[] = aperturas.map((apertura) => ({
+    id: apertura.id,
+    label: `${apertura.cicloAcademico.nombre} / ${apertura.planEstudio.codigoProgramaCnof} - ${apertura.planEstudio.nombrePrograma}`,
+    grupos: apertura.grupos.length
+      ? apertura.grupos
+      : Array.from({ length: apertura.cantidadGrupos }, (_, index) => ({ numeroGrupo: index + 1, numeroModulo: 1, docente: null }))
+  }));
 
   return (
     <>
       <PageHeader title="Nuevo estudiante" description="El estudiante se asociara automaticamente al CETPRO del director." />
+      {error === "modulo-aprobado" || error === "modulo-matriculado" ? (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
+          {error === "modulo-aprobado"
+            ? "No se puede matricular al estudiante porque ya aprobo ese mismo modulo en otro ciclo."
+            : "El estudiante ya tiene una matricula vigente en ese mismo modulo."}
+        </div>
+      ) : null}
       <section className="rounded-lg border border-ink-100 bg-white p-4 shadow-soft">
         <form action={createEstudiante} className="grid gap-4 md:grid-cols-2">
-          <div>
-            <label className="label">Programa</label>
-            <select name="programaEstudioId" className="input mt-1" required>
-              <option value="">Seleccionar</option>
-              {programas.map((programa) => <option key={programa.id} value={programa.id}>{programa.nombre}</option>)}
-            </select>
-          </div>
+          <MatriculaFields aperturas={aperturaOptions} />
           <div>
             <label className="label">DNI</label>
             <input name="dni" className="input mt-1" maxLength={8} required />

@@ -6,6 +6,7 @@ import { pathForRole, type RoleName } from "@/lib/routes";
 const protectedPrefixes: Record<string, RoleName[]> = {
   "/admin": ["ADMINISTRADOR"],
   "/director": ["DIRECTOR"],
+  "/docente": ["DOCENTE"],
   "/ugel": ["ESPECIALISTA_UGEL"],
   "/drel": ["ESPECIALISTA_DREL"]
 };

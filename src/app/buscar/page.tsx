@@ -1,5 +1,5 @@
 import { EstadoDocumento } from "@prisma/client";
-import { SearchX } from "lucide-react";
+import { CircleAlert, SearchX, UsersRound } from "lucide-react";
 
 import { PublicStudentResult, PublicVerificationShell } from "@/components/public-verification";
 import { prisma } from "@/lib/prisma";
@@ -21,9 +21,17 @@ export default async function BuscarPage({ searchParams }: Props) {
   if (!validDni) {
     return (
       <PublicVerificationShell searchDni={dni}>
-        <section className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-amber-800">
-          <h1 className="text-lg font-bold">Ingresa un DNI valido</h1>
-          <p className="mt-1 text-sm">La busqueda publica requiere 8 digitos numericos.</p>
+        <section className="surface flex flex-col items-start gap-4 p-6 sm:flex-row sm:p-8">
+          <span className="icon-tile bg-amber-50 text-amber-700 ring-amber-200">
+            <CircleAlert className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="eyebrow text-amber-700">Revisa la búsqueda</p>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">Ingresa un DNI válido</h1>
+            <p className="mt-2 text-sm leading-6 text-ink-600">
+              La búsqueda pública requiere 8 dígitos numéricos.
+            </p>
+          </div>
         </section>
       </PublicVerificationShell>
     );
@@ -36,7 +44,7 @@ export default async function BuscarPage({ searchParams }: Props) {
     },
     include: {
       cetpro: { include: { ugel: true } },
-      programaEstudio: true,
+      planEstudio: { include: { nivelFormacion: true } },
       documentos: {
         where: { estado: EstadoDocumento.VALIDADO },
         include: { cetpro: true },
@@ -54,11 +62,14 @@ export default async function BuscarPage({ searchParams }: Props) {
   if (!estudiantes.length) {
     return (
       <PublicVerificationShell searchDni={dni}>
-        <section className="rounded-lg border border-ink-100 bg-white p-6 text-center shadow-soft">
-          <SearchX className="mx-auto h-12 w-12 text-ink-300" />
-          <h1 className="mt-4 text-2xl font-bold text-ink-900">Sin resultados</h1>
-          <p className="mt-2 text-sm text-ink-500">
-            No se encontro un estudiante activo con ese DNI en los CETPRO registrados.
+        <section className="surface px-6 py-10 text-center sm:px-8 sm:py-12">
+          <span className="icon-tile mx-auto h-14 w-14 bg-ink-50 text-ink-400 ring-ink-200">
+            <SearchX className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <p className="eyebrow mt-5">Consulta pública</p>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">Sin resultados</h1>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-ink-600">
+            No se encontró un estudiante activo con ese DNI en los CETPRO registrados.
           </p>
         </section>
       </PublicVerificationShell>
@@ -68,11 +79,12 @@ export default async function BuscarPage({ searchParams }: Props) {
   return (
     <PublicVerificationShell searchDni={dni}>
       {estudiantes.length > 1 ? (
-        <div className="mb-4 rounded-md border border-brand-100 bg-brand-50 p-3 text-sm font-semibold text-brand-700">
-          Se encontraron {estudiantes.length} registros asociados al DNI consultado.
+        <div className="surface-muted mb-6 flex items-start gap-3 border-brand-100 bg-brand-50/80 p-4 text-sm font-semibold text-brand-800">
+          <UsersRound className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>Se encontraron {estudiantes.length} registros asociados al DNI consultado.</p>
         </div>
       ) : null}
-      <div className="space-y-6">
+      <div className="space-y-10 lg:space-y-12">
         {estudiantes.map((estudiante) => (
           <PublicStudentResult key={estudiante.id} estudiante={estudiante} />
         ))}

@@ -20,12 +20,14 @@ export function CertificationWindowAlert({
 }) {
   if (!periodos.length) {
     return (
-      <div className="rounded-lg border border-ink-100 bg-white p-4 text-sm text-ink-500 shadow-soft">
+      <div className="rounded-xl border border-ink-200 bg-white p-4 text-sm text-ink-500 shadow-card sm:p-5">
         <div className="flex items-start gap-3">
-          <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-ink-400" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink-100 text-ink-500">
+            <CalendarClock className="h-5 w-5" aria-hidden="true" />
+          </span>
           <div>
             <p className="font-semibold text-ink-900">No hay periodo activo para ingreso de certificaciones</p>
-            <p className="mt-1">Cuando termine un periodo academico, se habilitara el plazo configurado por el administrador.</p>
+            <p className="mt-1 leading-6">Cuando termine un periodo academico, se habilitara el plazo configurado por el administrador.</p>
           </div>
         </div>
       </div>
@@ -33,13 +35,15 @@ export function CertificationWindowAlert({
   }
 
   return (
-    <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 shadow-soft">
+    <div className="rounded-xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm text-emerald-800 shadow-card sm:p-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-3">
-          <BellRing className="mt-0.5 h-5 w-5 shrink-0" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+            <BellRing className="h-5 w-5" aria-hidden="true" />
+          </span>
           <div>
             <p className="font-semibold">Periodo de ingreso de certificaciones activo</p>
-            <div className="mt-1 space-y-1">
+            <div className="mt-1 space-y-1 leading-6">
               {periodos.map((periodo) => {
                 const window = certificationWindow(periodo);
                 return (
