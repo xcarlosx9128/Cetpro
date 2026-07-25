@@ -1,6 +1,8 @@
-# CETPRO QR
+# SIRCET–CETPRO
 
-Sistema web para registro, control, consulta y verificacion publica mediante QR de certificados y titulos emitidos por CETPRO asociados a UGEL y DREL.
+Sistema de Registro de Certificados y Títulos de CETPRO.
+
+Plataforma web para registro, control y verificación pública mediante QR de certificados y títulos emitidos por CETPRO asociados a UGEL y DREL.
 
 ## Stack
 

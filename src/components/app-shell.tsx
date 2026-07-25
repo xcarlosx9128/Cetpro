@@ -19,6 +19,7 @@ import Link from "next/link";
 
 import { ActionFeedback } from "@/components/action-feedback";
 import { ActiveNavLink } from "@/components/active-nav-link";
+import { APP_NAME } from "@/lib/branding";
 import { roleLabels } from "@/lib/format";
 import type { CurrentUser } from "@/lib/session";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -72,14 +73,14 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
         <Link
           href="/"
           className="group flex shrink-0 items-center gap-3 rounded-xl px-2 py-1.5"
-          aria-label="Ir al inicio de CETPRO QR"
+          aria-label={`Ir al inicio de ${APP_NAME}`}
         >
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-950/25 ring-1 ring-inset ring-white/20 transition duration-200 group-hover:scale-[1.03]">
             <QrCode className="h-6 w-6" aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="block text-base font-bold tracking-tight text-white">CETPRO QR</span>
-            <span className="block truncate text-xs font-medium text-ink-400">DREL / UGEL / CETPRO</span>
+            <span className="block text-base font-bold tracking-tight text-white">{APP_NAME}</span>
+            <span className="block truncate text-xs font-medium text-ink-400">Certificados y títulos</span>
           </span>
         </Link>
 
@@ -119,7 +120,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm shadow-brand-900/15">
                 <QrCode className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="truncate">CETPRO QR</span>
+              <span className="truncate">{APP_NAME}</span>
             </Link>
             <span className="shrink-0 rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[0.6875rem] font-bold text-brand-800 shadow-sm">
               {roleLabels[user.rol]}

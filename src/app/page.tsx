@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { PublicSearchForm } from "@/components/public-search-form";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/branding";
 import { getCurrentUser } from "@/lib/session";
 import { pathForRole } from "@/lib/routes";
 
@@ -31,7 +32,7 @@ export default async function HomePage() {
             </span>
             <span className="min-w-0">
               <span className="eyebrow hidden text-brand-100 sm:block">Verificación pública</span>
-              <span className="block truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">CETPRO QR</span>
+              <span className="block truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">{APP_NAME}</span>
             </span>
           </Link>
           <Link href="/login" className="btn-secondary border-white/25 bg-white/95 px-3 sm:px-4" aria-label="Acceso institucional">
@@ -51,7 +52,7 @@ export default async function HomePage() {
             Verifica certificados y títulos de un estudiante CETPRO
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
-            Un reclutador, entidad o ciudadano puede buscar por DNI o escanear el QR del estudiante para confirmar sus certificaciones validadas.
+            {APP_DESCRIPTION} Consulta por DNI o escanea el QR del estudiante para confirmar sus certificaciones validadas.
           </p>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-white shadow-sm backdrop-blur-md">

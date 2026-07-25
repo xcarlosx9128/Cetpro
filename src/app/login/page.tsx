@@ -2,6 +2,7 @@ import { QrCode } from "lucide-react";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/login-form";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/branding";
 import { pathForRole } from "@/lib/routes";
 import { getCurrentUser } from "@/lib/session";
 
@@ -30,9 +31,10 @@ export default async function LoginPage() {
           </span>
           <div className="min-w-0">
             <p className="eyebrow">Acceso institucional</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">CETPRO QR</h1>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">{APP_NAME}</h1>
           </div>
         </div>
+        <p className="mb-6 -mt-2 text-sm leading-6 text-ink-500">{APP_DESCRIPTION}</p>
         <LoginForm />
         {showDemoCredentials ? (
           <div className="surface-muted mt-6 p-4 text-xs leading-5 text-ink-600">

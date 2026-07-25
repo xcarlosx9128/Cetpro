@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
 import { PublicSearchForm } from "@/components/public-search-form";
+import { APP_NAME } from "@/lib/branding";
 import { formatDate, fullName, maskDni, tipoDocumentoLabels } from "@/lib/format";
 
 type PublicStudent = {
@@ -48,7 +49,7 @@ export function PublicHeader() {
           </span>
           <span className="min-w-0">
             <span className="eyebrow hidden sm:block">Verificación pública</span>
-            <span className="block truncate text-lg font-extrabold tracking-tight text-ink-900 sm:text-xl">CETPRO QR</span>
+            <span className="block truncate text-lg font-extrabold tracking-tight text-ink-900 sm:text-xl">{APP_NAME}</span>
           </span>
         </Link>
         <Link href="/login" className="btn-secondary px-3 sm:px-4" aria-label="Acceso institucional">
