@@ -1,4 +1,4 @@
-import { EstadoDocumento, TipoDocumento } from "@prisma/client";
+import { TipoDocumento } from "@prisma/client";
 
 import { cetproScope, documentoScope, estudianteScope } from "@/lib/access";
 import { prisma } from "@/lib/prisma";
@@ -14,9 +14,7 @@ export async function getDashboardStats(user: CurrentUser) {
     totalCertificados,
     totalTitulos,
     certificadosTecnicos,
-    certificadosAuxiliaresTecnicos,
-    documentosValidados,
-    documentosPendientes
+    certificadosAuxiliaresTecnicos
   ] = await Promise.all([
     prisma.cetpro.count({ where: { AND: [cetproWhere, { estado: true }] } }),
     prisma.estudiante.count({ where: estudianteScope(user) }),
@@ -36,17 +34,6 @@ export async function getDashboardStats(user: CurrentUser) {
     }),
     prisma.documentoAcademico.count({
       where: { AND: [documentoWhere, { tipo: TipoDocumento.TITULO_AUXILIAR_TECNICO }] }
-    }),
-    prisma.documentoAcademico.count({
-      where: { AND: [documentoWhere, { estado: EstadoDocumento.VALIDADO }] }
-    }),
-    prisma.documentoAcademico.count({
-      where: {
-        AND: [
-          documentoWhere,
-          { estado: { in: [EstadoDocumento.BORRADOR, EstadoDocumento.OBSERVADO] } }
-        ]
-      }
     })
   ]);
 
@@ -56,8 +43,6 @@ export async function getDashboardStats(user: CurrentUser) {
     totalCertificados,
     totalTitulos,
     certificadosTecnicos,
-    certificadosAuxiliaresTecnicos,
-    documentosValidados,
-    documentosPendientes
+    certificadosAuxiliaresTecnicos
   };
 }

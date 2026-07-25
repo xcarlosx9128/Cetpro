@@ -1,4 +1,4 @@
-import { Prisma, type EstadoDocumento, type TipoDocumento } from "@prisma/client";
+import { Prisma, type TipoDocumento } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 
@@ -27,7 +27,6 @@ export type RegionalDocumentAggregate = {
   cetproId: string;
   periodoAcademicoId: string;
   tipo: TipoDocumento;
-  estado: EstadoDocumento;
   total: number;
 };
 
@@ -49,7 +48,6 @@ type TimelineQueryRow = {
   cetproId: string;
   periodoAcademicoId: string;
   tipo: TipoDocumento;
-  estado: EstadoDocumento;
   total: number;
 };
 
@@ -75,7 +73,7 @@ export async function getRegionalDashboardData(): Promise<RegionalDashboardData>
       _count: { _all: true }
     }),
     prisma.documentoAcademico.groupBy({
-      by: ["cetproId", "periodoAcademicoId", "tipo", "estado"],
+      by: ["cetproId", "periodoAcademicoId", "tipo"],
       where: { cetpro: { estado: true, ugel: { estado: true } } },
       _count: { _all: true }
     }),
@@ -85,7 +83,6 @@ export async function getRegionalDashboardData(): Promise<RegionalDashboardData>
         documento."cetproId" AS "cetproId",
         documento."periodoAcademicoId" AS "periodoAcademicoId",
         documento."tipo" AS "tipo",
-        documento."estado" AS "estado",
         COUNT(*)::integer AS "total"
       FROM "DocumentoAcademico" AS documento
       INNER JOIN "Cetpro" AS cetpro ON cetpro."id" = documento."cetproId"
@@ -95,8 +92,7 @@ export async function getRegionalDashboardData(): Promise<RegionalDashboardData>
         DATE_TRUNC('month', documento."fechaEmision"),
         documento."cetproId",
         documento."periodoAcademicoId",
-        documento."tipo",
-        documento."estado"
+        documento."tipo"
       ORDER BY DATE_TRUNC('month', documento."fechaEmision") ASC
     `)
   ]);
@@ -121,7 +117,6 @@ export async function getRegionalDashboardData(): Promise<RegionalDashboardData>
       cetproId: item.cetproId,
       periodoAcademicoId: item.periodoAcademicoId,
       tipo: item.tipo,
-      estado: item.estado,
       total: item._count._all
     })),
     lineaTiempo

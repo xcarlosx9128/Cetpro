@@ -1,4 +1,4 @@
-import { EstadoDocumento, Rol, TipoDocumento } from "@prisma/client";
+import { Rol, TipoDocumento } from "@prisma/client";
 
 import { CertificationOverview } from "@/components/certification-overview";
 import { DashboardCards } from "@/components/dashboard-cards";
@@ -34,7 +34,7 @@ export default async function UgelDashboardPage() {
 
   const avanceCetpro = await Promise.all(
     cetpros.map(async (cetpro) => {
-      const [certificados, titulos, validados, pendientes] = await Promise.all([
+      const [certificados, titulos] = await Promise.all([
         prisma.documentoAcademico.count({
           where: { cetproId: cetpro.id, tipo: TipoDocumento.CERTIFICADO, ...periodoWhere }
         }),
@@ -44,30 +44,16 @@ export default async function UgelDashboardPage() {
             tipo: { in: [TipoDocumento.TITULO_AUXILIAR_TECNICO, TipoDocumento.TITULO_TECNICO] },
             ...periodoWhere
           }
-        }),
-        prisma.documentoAcademico.count({
-          where: { cetproId: cetpro.id, estado: EstadoDocumento.VALIDADO, ...periodoWhere }
-        }),
-        prisma.documentoAcademico.count({
-          where: {
-            cetproId: cetpro.id,
-            estado: { in: [EstadoDocumento.BORRADOR, EstadoDocumento.OBSERVADO] },
-            ...periodoWhere
-          }
         })
       ]);
       const total = certificados + titulos;
-      const avanceValidacion = total ? Math.round((validados / total) * 100) : 0;
 
       return {
         cetpro,
         certificados,
         titulos,
         total,
-        validados,
-        pendientes,
-        inicioRegistro: total > 0,
-        avanceValidacion
+        inicioRegistro: total > 0
       };
     })
   );
@@ -127,9 +113,6 @@ export default async function UgelDashboardPage() {
                 <th>Certificados</th>
                 <th>Titulos</th>
                 <th>Total</th>
-                <th>Validados</th>
-                <th>Pendientes</th>
-                <th>Avance validacion</th>
               </tr>
             </thead>
             <tbody>
@@ -144,9 +127,6 @@ export default async function UgelDashboardPage() {
                   <td>{item.certificados}</td>
                   <td>{item.titulos}</td>
                   <td>{item.total}</td>
-                  <td>{item.validados}</td>
-                  <td>{item.pendientes}</td>
-                  <td>{item.avanceValidacion}%</td>
                 </tr>
               ))}
             </tbody>

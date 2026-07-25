@@ -2,13 +2,10 @@
 
 import type { LucideIcon } from "lucide-react";
 import {
-  Activity,
   Award,
-  BadgeCheck,
   BarChart3,
   Building2,
   FileCheck2,
-  FileClock,
   MapPinned,
   RotateCcw,
   SlidersHorizontal,
@@ -19,7 +16,7 @@ import { useMemo, useState } from "react";
 
 import type { RegionalDashboardData } from "@/lib/regional-dashboard";
 
-type UgelMetric = "estudiantes" | "documentos" | "validados";
+type UgelMetric = "estudiantes" | "documentos";
 
 type CetproRow = {
   id: string;
@@ -30,10 +27,6 @@ type CetproRow = {
   certificados: number;
   titulos: number;
   documentos: number;
-  validados: number;
-  pendientes: number;
-  observados: number;
-  anulados: number;
 };
 
 const numberFormatter = new Intl.NumberFormat("es-PE");
@@ -145,11 +138,7 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
         estudiantes: cetpro.estudiantes,
         certificados: 0,
         titulos: 0,
-        documentos: 0,
-        validados: 0,
-        pendientes: 0,
-        observados: 0,
-        anulados: 0
+        documentos: 0
       });
     }
 
@@ -159,10 +148,6 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
       row.documentos += item.total;
       if (item.tipo === "CERTIFICADO") row.certificados += item.total;
       else row.titulos += item.total;
-      if (item.estado === "VALIDADO") row.validados += item.total;
-      if (item.estado === "BORRADOR" || item.estado === "OBSERVADO") row.pendientes += item.total;
-      if (item.estado === "OBSERVADO") row.observados += item.total;
-      if (item.estado === "ANULADO") row.anulados += item.total;
     }
 
     return [...byCetpro.values()];
@@ -174,13 +159,9 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
         estudiantes: acc.estudiantes + row.estudiantes,
         certificados: acc.certificados + row.certificados,
         titulos: acc.titulos + row.titulos,
-        documentos: acc.documentos + row.documentos,
-        validados: acc.validados + row.validados,
-        pendientes: acc.pendientes + row.pendientes,
-        observados: acc.observados + row.observados,
-        anulados: acc.anulados + row.anulados
+        documentos: acc.documentos + row.documentos
       }),
-      { estudiantes: 0, certificados: 0, titulos: 0, documentos: 0, validados: 0, pendientes: 0, observados: 0, anulados: 0 }
+      { estudiantes: 0, certificados: 0, titulos: 0, documentos: 0 }
     ),
     [rows]
   );
@@ -195,8 +176,7 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
           ...ugel,
           cetpros: cetpros.length,
           estudiantes: metrics.reduce((sum, row) => sum + row.estudiantes, 0),
-          documentos: metrics.reduce((sum, row) => sum + row.documentos, 0),
-          validados: metrics.reduce((sum, row) => sum + row.validados, 0)
+          documentos: metrics.reduce((sum, row) => sum + row.documentos, 0)
         };
       })
       .filter((ugel) => ugel.cetpros > 0)
@@ -248,8 +228,6 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
   );
   const visibleRows = showAllCetpros ? rankedRows : rankedRows.slice(0, 8);
   const maxRanking = Math.max(1, ...rankedRows.map((row) => row.documentos));
-  const statusTotal = totals.documentos;
-  const borradores = totals.pendientes - totals.observados;
   const coverageCount = rows.filter((row) => row.estudiantes > 0 || row.documentos > 0).length;
   const coveragePercent = rows.length ? Math.round((coverageCount / rows.length) * 100) : 0;
 
@@ -320,13 +298,11 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-live="polite">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite">
         <MetricCard label="CETPRO" value={rows.length} detail="En el ámbito seleccionado" icon={Building2} />
         <MetricCard label="Estudiantes" value={totals.estudiantes} detail="Registros activos" icon={UsersRound} tone="blue" />
         <MetricCard label="Certificados" value={totals.certificados} detail={periodLabel} icon={FileCheck2} />
         <MetricCard label="Títulos" value={totals.titulos} detail={periodLabel} icon={Award} tone="violet" />
-        <MetricCard label="Validados" value={totals.validados} detail="Listos para verificación" icon={BadgeCheck} tone="blue" />
-        <MetricCard label="Pendientes" value={totals.pendientes} detail="Borradores y observados" icon={FileClock} tone="amber" />
       </div>
 
       <div className="grid gap-6 2xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
@@ -342,8 +318,7 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
             <div className="inline-flex rounded-lg border border-ink-200 bg-ink-50 p-1 text-xs font-semibold">
               {([
                 ["estudiantes", "Estudiantes"],
-                ["documentos", "Documentos"],
-                ["validados", "Validados"]
+                ["documentos", "Documentos"]
               ] as const).map(([value, label]) => (
                 <button
                   key={value}
@@ -468,7 +443,6 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
                   <th>Estudiantes</th>
                   <th>Certificados</th>
                   <th>Títulos</th>
-                  <th>Validados</th>
                   <th>Actividad</th>
                 </tr>
               </thead>
@@ -487,7 +461,6 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
                       <td className="font-semibold tabular-nums text-ink-900">{numberFormatter.format(row.estudiantes)}</td>
                       <td className="tabular-nums">{numberFormatter.format(row.certificados)}</td>
                       <td className="tabular-nums">{numberFormatter.format(row.titulos)}</td>
-                      <td className="tabular-nums text-brand-700">{numberFormatter.format(row.validados)}</td>
                       <td className="min-w-32">
                         <div className="flex items-center gap-2">
                           <div className="h-2 w-20 overflow-hidden rounded-full bg-ink-100"><span className="block h-full rounded-full bg-brand-500" style={{ width: `${(row.documentos / maxRanking) * 100}%` }} /></div>
@@ -497,7 +470,7 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
                     </tr>
                   );
                 })}
-                {!visibleRows.length ? <tr><td colSpan={7} className="py-10 text-center text-ink-500">No hay CETPRO para los filtros seleccionados.</td></tr> : null}
+                {!visibleRows.length ? <tr><td colSpan={6} className="py-10 text-center text-ink-500">No hay CETPRO para los filtros seleccionados.</td></tr> : null}
               </tbody>
             </table>
           </div>
@@ -511,35 +484,6 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
         </section>
 
         <div className="space-y-6">
-          <section className="surface p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <span className="icon-tile h-10 w-10 bg-amber-50 text-amber-700 ring-amber-100"><Activity className="h-4 w-4" aria-hidden="true" /></span>
-              <div>
-                <h2 className="font-bold text-ink-900">Estado documental</h2>
-                <p className="mt-1 text-sm text-ink-500">Distribución de {numberFormatter.format(statusTotal)} documentos.</p>
-              </div>
-            </div>
-            <div className="mt-5 space-y-4">
-              {[
-                { label: "Validados", value: totals.validados, color: "bg-brand-600" },
-                { label: "Borradores", value: borradores, color: "bg-slate-400" },
-                { label: "Observados", value: totals.observados, color: "bg-amber-500" },
-                { label: "Anulados", value: totals.anulados, color: "bg-red-500" }
-              ].map((item) => {
-                const percent = statusTotal ? Math.round((item.value / statusTotal) * 100) : 0;
-                return (
-                  <div key={item.label}>
-                    <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                      <span className="font-medium text-ink-600">{item.label}</span>
-                      <span className="font-semibold tabular-nums text-ink-900">{numberFormatter.format(item.value)} <span className="text-xs text-ink-400">({percent}%)</span></span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-ink-100"><span className={`block h-full rounded-full ${item.color}`} style={{ width: `${percent}%` }} /></div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
           <section className="rounded-xl border border-brand-100 bg-gradient-to-br from-brand-700 to-brand-900 p-5 text-white shadow-card">
             <div className="flex items-start justify-between gap-4">
               <div>
