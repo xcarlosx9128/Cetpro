@@ -5,13 +5,17 @@ import { notFound } from "next/navigation";
 
 import { DocumentStatusBadge } from "@/components/badge";
 import { CertificadoBatchBuilder, type CertificadoBatchItem } from "@/components/certificado-batch-builder";
+import {
+  DeleteCertificadoModularButton,
+  GenerateCertificadoModularForm
+} from "@/components/certificado-modular-actions";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { StudentPhotoButton } from "@/components/student-photo-button";
+import { CERTIFICADO_DELETE_WINDOW_MS } from "@/lib/certificados-modulares";
 import { formatDate, fullName } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
-import { generateCertificadoModular } from "@/server/actions/director";
 
 type Props = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -22,6 +26,8 @@ const errorMessages: Record<string, string> = {
   "notas-incompletas": "El estudiante aun no tiene todas las notas del modulo.",
   "modulo-sin-unidades": "El modulo no tiene unidades didacticas configuradas.",
   "sin-estudiantes-listos": "No hay estudiantes con todas las notas completas para generar certificados.",
+  "plazo-eliminacion-vencido": "El plazo de cinco minutos para eliminar el certificado ya venció.",
+  "certificado-no-eliminable": "Solo se puede eliminar un certificado modular mientras continúa en borrador.",
   "foto-invalida": "Selecciona una foto válida en formato JPG o PNG.",
   "foto-muy-grande": "La foto supera el tamaño máximo permitido de 5 MB."
 };
@@ -93,7 +99,8 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                   id: true,
                   numeroDocumento: true,
                   planEstudioModuloId: true,
-                  estado: true
+                  estado: true,
+                  createdAt: true
                 }
               }
             }
@@ -230,7 +237,7 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
       ) : null}
       {generado ? (
         <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
-          Certificado modular generado en borrador.
+          Certificado modular generado en borrador. Puedes eliminarlo durante los próximos cinco minutos.
         </div>
       ) : null}
       {existente ? (
@@ -299,12 +306,15 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                     <div className="space-y-4">
                       {program.modules.map((module) => {
                         const pendingCount = module.students.length - module.completedCount;
+                        const containsGenerated = Boolean(
+                          generado && module.students.some((student) => student.documento?.id === generado)
+                        );
 
                         return (
                           <details
                             key={module.grupo.id}
                             className="group/module overflow-hidden rounded-lg border border-ink-100 bg-white"
-                            open={Boolean(q)}
+                            open={Boolean(q || containsGenerated)}
                           >
                             <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-4 transition-colors hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
                               <div>
@@ -355,6 +365,11 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                                 <tbody>
                                   {module.students.map((row) => {
                                     const ready = module.cicloFinalizado && row.completado && module.modulo && !row.documento;
+                                    const canDelete = Boolean(
+                                      row.documento &&
+                                      row.documento.estado === EstadoDocumento.BORRADOR &&
+                                      row.documento.createdAt.getTime() + CERTIFICADO_DELETE_WINDOW_MS > now.getTime()
+                                    );
                                     const status = row.documento
                                       ? "Generado"
                                       : !module.cicloFinalizado
@@ -393,10 +408,7 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                                                 Ver
                                               </Link>
                                               <Link href={`/director/certificados-modulares/${row.documento.id}/docx`} className="btn-secondary">
-                                                DOCX clasico
-                                              </Link>
-                                              <Link href={`/director/certificados-modulares/${row.documento.id}/docx?version=moderna`} className="btn-primary">
-                                                DOCX moderno
+                                                Descargar DOCX
                                               </Link>
                                               <StudentPhotoButton
                                                 estudianteId={row.estudiante.id}
@@ -404,15 +416,20 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                                                 fotoUrl={row.estudiante.fotoUrl}
                                                 returnTo="/director/certificados-modulares"
                                               />
+                                              {canDelete ? (
+                                                <DeleteCertificadoModularButton
+                                                  documentoId={row.documento.id}
+                                                  createdAt={row.documento.createdAt.toISOString()}
+                                                  estudianteNombre={fullName(row.estudiante)}
+                                                />
+                                              ) : null}
                                             </div>
                                           ) : ready ? (
-                                            <form action={generateCertificadoModular}>
-                                              <input type="hidden" name="estudianteId" value={row.estudiante.id} />
-                                              <input type="hidden" name="grupoId" value={module.grupo.id} />
-                                              <button className="btn-secondary" type="submit">
-                                                Generar individual
-                                              </button>
-                                            </form>
+                                            <GenerateCertificadoModularForm
+                                              estudianteId={row.estudiante.id}
+                                              grupoId={module.grupo.id}
+                                              estudianteNombre={fullName(row.estudiante)}
+                                            />
                                           ) : (
                                             <span className="text-xs font-semibold text-ink-400">No disponible</span>
                                           )}

@@ -2,7 +2,6 @@ import { promises as fs } from "fs";
 import { notFound } from "next/navigation";
 import path from "path";
 
-import { applyModernCertificateStyle } from "@/lib/certificado-modular-style";
 import { readCetproLogo, readStudentPhoto } from "@/lib/docx-photo";
 import {
   renderDocxTemplate,
@@ -11,8 +10,6 @@ import {
 } from "@/lib/docx-template";
 import { fullName } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
-
-export type CertificadoModularVersion = "clasica" | "moderna";
 
 function slashDate(value: Date) {
   return new Intl.DateTimeFormat("es-PE", {
@@ -56,7 +53,7 @@ function institutionalCodeDisplay(numeroDocumento: string) {
 export async function renderCertificadoModularDocx(
   documentoId: string,
   cetproId: string,
-  options: { grupoId?: string; version?: CertificadoModularVersion } = {}
+  options: { grupoId?: string } = {}
 ) {
   const documento = await prisma.documentoAcademico.findFirst({
     where: {
@@ -190,21 +187,12 @@ export async function renderCertificadoModularDocx(
     "Cuadro de texto 19",
     institutionalCodeDisplay(documento.numeroDocumento)
   );
-  const version = options.version ?? "clasica";
-  const styledOutput = version === "moderna"
-    ? applyModernCertificateStyle(outputWithInstitutionalCode, {
-        estudiante: fullName(documento.estudiante),
-        numeroDocumento: documento.numeroDocumento,
-        nombrePrograma: documento.nombrePrograma,
-        nombreModulo: documento.nombreModulo ?? ""
-      })
-    : outputWithInstitutionalCode;
   const [cetproLogo, studentPhoto] = await Promise.all([
     readCetproLogo(documento.cetpro.logoUrl),
     readStudentPhoto(documento.estudiante.fotoUrl)
   ]);
   const outputWithLogo = replaceDocxDrawingWithImage(
-    styledOutput,
+    outputWithInstitutionalCode,
     "Imagen 22",
     cetproLogo
   );
@@ -217,6 +205,6 @@ export async function renderCertificadoModularDocx(
   return {
     documento,
     buffer: outputWithPhoto,
-    fileName: `${safeDocxFileName(documento.numeroDocumento)}${version === "moderna" ? "_moderno" : ""}.docx`
+    fileName: `${safeDocxFileName(documento.numeroDocumento)}.docx`
   };
 }

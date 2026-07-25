@@ -69,3 +69,11 @@ export function correlativoFromNumeroDocumento(numeroDocumento: string) {
   const match = numeroDocumento.match(/^(\d+)/);
   return match ? String(Number.parseInt(match[1], 10)) : null;
 }
+
+export function nextCorrelativoFromNumeros(numerosDocumento: string[]) {
+  const max = numerosDocumento.reduce((currentMax, numeroDocumento) => {
+    const correlativo = Number.parseInt(correlativoFromNumeroDocumento(numeroDocumento) ?? "0", 10);
+    return Number.isFinite(correlativo) ? Math.max(currentMax, correlativo) : currentMax;
+  }, 0);
+  return max + 1;
+}

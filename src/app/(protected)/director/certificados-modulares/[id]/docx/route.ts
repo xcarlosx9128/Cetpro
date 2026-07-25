@@ -9,12 +9,11 @@ type Params = {
   params: Promise<{ id: string }>;
 };
 
-export async function GET(request: Request, { params }: Params) {
+export async function GET(_request: Request, { params }: Params) {
   const user = await requireUser([Rol.DIRECTOR]);
   if (!user.cetproId) notFound();
   const { id } = await params;
-  const version = new URL(request.url).searchParams.get("version") === "moderna" ? "moderna" : "clasica";
-  const { buffer, fileName } = await renderCertificadoModularDocx(id, user.cetproId, { version });
+  const { buffer, fileName } = await renderCertificadoModularDocx(id, user.cetproId);
 
   return new NextResponse(new Uint8Array(buffer), {
     headers: {

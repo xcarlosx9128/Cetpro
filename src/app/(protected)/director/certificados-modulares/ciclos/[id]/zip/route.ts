@@ -11,7 +11,7 @@ import {
   CICLO_ZIP_GENERATED_ACTION,
   CICLO_ZIP_STARTED_ACTION
 } from "@/lib/certificados-modulares";
-import { documentYear, formatDocumentoModular, moduloCodeFromNumber } from "@/lib/documentos";
+import { documentYear, formatDocumentoModular, moduloCodeFromNumber, nextCorrelativoFromNumeros } from "@/lib/documentos";
 import { fullName } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
@@ -29,15 +29,16 @@ async function nextCertificadoCorrelativo(cetproId: string, fechaEmision: Date) 
   const year = documentYear(fechaEmision);
   const start = new Date(`${year}-01-01T00:00:00.000Z`);
   const end = new Date(`${year + 1}-01-01T00:00:00.000Z`);
-  const count = await prisma.documentoAcademico.count({
+  const documentos = await prisma.documentoAcademico.findMany({
     where: {
       cetproId,
       tipo: TipoDocumento.CERTIFICADO,
       fechaEmision: { gte: start, lt: end }
-    }
+    },
+    select: { numeroDocumento: true }
   });
 
-  return count + 1;
+  return nextCorrelativoFromNumeros(documentos.map((documento) => documento.numeroDocumento));
 }
 
 export async function GET(_request: Request, { params }: Params) {

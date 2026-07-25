@@ -49,7 +49,6 @@ export function CertificadoBatchBuilder({ items }: Props) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const [version, setVersion] = useState<"clasica" | "moderna">("moderna");
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -139,6 +138,10 @@ export function CertificadoBatchBuilder({ items }: Props) {
       .filter((item) => selected.has(item.key))
       .map((item) => ({ estudianteId: item.estudianteId, grupoId: item.grupoId }));
     if (!selectedItems.length) return;
+    const confirmed = window.confirm(
+      `Se generará el bloque para ${selectedItems.length} estudiante${selectedItems.length === 1 ? "" : "s"}. Los certificados faltantes se crearán como borrador. ¿Deseas continuar?`
+    );
+    if (!confirmed) return;
 
     setLoading(true);
     setError("");
@@ -147,7 +150,7 @@ export function CertificadoBatchBuilder({ items }: Props) {
         method: "POST",
         cache: "no-store",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: selectedItems, version })
+        body: JSON.stringify({ items: selectedItems })
       });
       const contentType = response.headers.get("Content-Type") ?? "";
 
@@ -379,23 +382,9 @@ export function CertificadoBatchBuilder({ items }: Props) {
 
             <footer className="shrink-0 border-t border-ink-100 bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-4">
-                  <p className="text-sm font-semibold text-ink-700">
-                    {selected.size} de {MAX_SELECTION} certificados seleccionados
-                  </p>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-ink-700">
-                    Diseño
-                    <select
-                      className="rounded-md border border-ink-200 bg-white px-3 py-2"
-                      value={version}
-                      onChange={(event) => setVersion(event.target.value as "clasica" | "moderna")}
-                      disabled={loading}
-                    >
-                      <option value="clasica">Clasico original</option>
-                      <option value="moderna">Moderno actualizado</option>
-                    </select>
-                  </label>
-                </div>
+                <p className="text-sm font-semibold text-ink-700">
+                  {selected.size} de {MAX_SELECTION} certificados seleccionados
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {selected.size ? (
                     <button type="button" className="btn-secondary" onClick={() => { setSelected(new Set()); setError(""); }} disabled={loading}>

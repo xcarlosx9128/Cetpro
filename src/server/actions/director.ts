@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { assertDirectorOwnsDocument, assertDirectorOwnsStudent } from "@/lib/access";
 import { audit } from "@/lib/audit";
+import { CERTIFICADO_DELETE_WINDOW_MS } from "@/lib/certificados-modulares";
 import {
   correlativoFromNumeroDocumento,
   documentYear,
@@ -16,7 +17,8 @@ import {
   formatTituloDocumento,
   isTituloDocumento,
   moduloCodeFromNumber,
-  moduloNumberFromCode
+  moduloNumberFromCode,
+  nextCorrelativoFromNumeros
 } from "@/lib/documentos";
 import { isCertificationWindowActive } from "@/lib/periodos";
 import { matriculaModuloError, type MatriculaModuloError } from "@/lib/matriculas";
@@ -112,7 +114,7 @@ async function nextDocumentoCorrelativo(cetproId: string, fechaEmision: Date, ti
       ? { tipo: { in: [TipoDocumento.TITULO_AUXILIAR_TECNICO, TipoDocumento.TITULO_TECNICO] } }
       : { tipo }
     : {};
-  const count = await prisma.documentoAcademico.count({
+  const documentos = await prisma.documentoAcademico.findMany({
     where: {
       cetproId,
       ...tipoWhere,
@@ -120,10 +122,11 @@ async function nextDocumentoCorrelativo(cetproId: string, fechaEmision: Date, ti
         gte: start,
         lt: end
       }
-    }
+    },
+    select: { numeroDocumento: true }
   });
 
-  return count + 1;
+  return nextCorrelativoFromNumeros(documentos.map((documento) => documento.numeroDocumento));
 }
 
 async function documentoPayload(user: Awaited<ReturnType<typeof requireDirector>>, formData: FormData, currentNumeroDocumento?: string) {
@@ -1359,6 +1362,67 @@ export async function generateCertificadoModular(formData: FormData) {
   revalidatePath("/director/documentos");
   revalidatePath(`/director/estudiantes/${estudiante.id}`);
   redirect(`/director/certificados-modulares?ok=certificado-modular&generado=${record.id}`);
+}
+
+export async function deleteCertificadoModular(formData: FormData) {
+  const user = await requireDirector();
+  const id = requiredId(String(formData.get("id") ?? ""));
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - CERTIFICADO_DELETE_WINDOW_MS);
+
+  const documento = await prisma.documentoAcademico.findFirst({
+    where: {
+      id,
+      cetproId: user.cetproId!,
+      tipo: TipoDocumento.CERTIFICADO,
+      planEstudioModuloId: { not: null }
+    },
+    select: {
+      id: true,
+      estudianteId: true,
+      numeroDocumento: true,
+      estado: true,
+      createdAt: true
+    }
+  });
+  if (!documento) notFound();
+
+  if (documento.estado !== EstadoDocumento.BORRADOR) {
+    redirect("/director/certificados-modulares?error=certificado-no-eliminable");
+  }
+  if (documento.createdAt < cutoff) {
+    redirect("/director/certificados-modulares?error=plazo-eliminacion-vencido");
+  }
+
+  const deleted = await prisma.documentoAcademico.deleteMany({
+    where: {
+      id: documento.id,
+      cetproId: user.cetproId!,
+      tipo: TipoDocumento.CERTIFICADO,
+      planEstudioModuloId: { not: null },
+      estado: EstadoDocumento.BORRADOR,
+      createdAt: { gte: cutoff }
+    }
+  });
+  if (deleted.count !== 1) {
+    redirect("/director/certificados-modulares?error=plazo-eliminacion-vencido");
+  }
+
+  await audit(user, {
+    accion: "ELIMINAR_CERTIFICADO_MODULAR",
+    tablaAfectada: "DocumentoAcademico",
+    registroId: documento.id,
+    detalle: {
+      numeroDocumento: documento.numeroDocumento,
+      estudianteId: documento.estudianteId,
+      creadoEn: documento.createdAt,
+      eliminadoEn: now
+    }
+  });
+  revalidatePath("/director/certificados-modulares");
+  revalidatePath("/director/documentos");
+  revalidatePath(`/director/estudiantes/${documento.estudianteId}`);
+  redirect("/director/certificados-modulares?ok=certificado-modular-eliminado");
 }
 
 const cicloSchema = z.object({

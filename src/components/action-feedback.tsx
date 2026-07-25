@@ -23,6 +23,7 @@ const messages: Record<string, string> = {
   "certificacion-estado": "Estado de la certificacion actualizado correctamente.",
   "notas-guardadas": "Notas guardadas correctamente.",
   "certificado-modular": "Certificado modular generado correctamente.",
+  "certificado-modular-eliminado": "Certificado modular eliminado correctamente.",
   "titulo-generado": "Titulo generado correctamente.",
   "titulo-codigos": "Codigos del titulo guardados correctamente.",
   "foto-actualizada": "Foto del estudiante actualizada correctamente."

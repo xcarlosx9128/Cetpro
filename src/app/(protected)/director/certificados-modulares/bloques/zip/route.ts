@@ -6,7 +6,7 @@ import PizZip from "pizzip";
 
 import { audit } from "@/lib/audit";
 import { renderCertificadoModularDocx, safeDocxFileName } from "@/lib/certificado-modular-docx";
-import { documentYear, formatDocumentoModular, moduloCodeFromNumber } from "@/lib/documentos";
+import { documentYear, formatDocumentoModular, moduloCodeFromNumber, nextCorrelativoFromNumeros } from "@/lib/documentos";
 import { fullName } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
@@ -25,14 +25,15 @@ async function nextCertificadoCorrelativo(cetproId: string, fechaEmision: Date) 
   const year = documentYear(fechaEmision);
   const start = new Date(`${year}-01-01T00:00:00.000Z`);
   const end = new Date(`${year + 1}-01-01T00:00:00.000Z`);
-  const count = await prisma.documentoAcademico.count({
+  const documentos = await prisma.documentoAcademico.findMany({
     where: {
       cetproId,
       tipo: TipoDocumento.CERTIFICADO,
       fechaEmision: { gte: start, lt: end }
-    }
+    },
+    select: { numeroDocumento: true }
   });
-  return count + 1;
+  return nextCorrelativoFromNumeros(documentos.map((documento) => documento.numeroDocumento));
 }
 
 function parseItems(value: unknown): RequestedItem[] | null {
@@ -58,9 +59,6 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const requestedItems = parseItems(body);
-  const version = body && typeof body === "object" && "version" in body && body.version === "moderna"
-    ? "moderna"
-    : "clasica";
   if (!requestedItems) {
     return NextResponse.json({ error: "Selecciona entre 1 y 100 certificados validos." }, { status: 400 });
   }
@@ -259,8 +257,7 @@ export async function POST(request: Request) {
     if (!documento) continue;
 
     const rendered = await renderCertificadoModularDocx(documento.id, user.cetproId, {
-      grupoId: entry.grupo.id,
-      version
+      grupoId: entry.grupo.id
     });
     const cicloFolder = safeDocxFileName(entry.ciclo.nombre) || "ciclo_academico";
     const programaFolder = safeDocxFileName(
@@ -277,7 +274,7 @@ export async function POST(request: Request) {
     accion: "DESCARGAR_BLOQUE_CERTIFICADOS_MODULARES",
     tablaAfectada: "DocumentoAcademico",
     registroId: user.cetproId,
-    detalle: { seleccionados: entries.length, certificadosCreados, version }
+    detalle: { seleccionados: entries.length, certificadosCreados }
   });
 
   const buffer = zip.generate({ type: "nodebuffer", compression: "DEFLATE" });
@@ -288,7 +285,7 @@ export async function POST(request: Request) {
   return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="certificados_modulares_${version}_${date}.zip"`,
+      "Content-Disposition": `attachment; filename="certificados_modulares_${date}.zip"`,
       "Cache-Control": "no-store, max-age=0"
     }
   });
