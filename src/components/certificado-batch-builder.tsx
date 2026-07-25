@@ -139,7 +139,7 @@ export function CertificadoBatchBuilder({ items }: Props) {
       .map((item) => ({ estudianteId: item.estudianteId, grupoId: item.grupoId }));
     if (!selectedItems.length) return;
     const confirmed = window.confirm(
-      `Se generará el bloque para ${selectedItems.length} estudiante${selectedItems.length === 1 ? "" : "s"}. Los certificados faltantes se crearán como borrador. ¿Deseas continuar?`
+      `Se generará el bloque para ${selectedItems.length} estudiante${selectedItems.length === 1 ? "" : "s"}. Los certificados faltantes se crearán con su código de registro. ¿Deseas continuar?`
     );
     if (!confirmed) return;
 

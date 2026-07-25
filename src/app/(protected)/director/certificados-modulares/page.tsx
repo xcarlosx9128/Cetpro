@@ -3,7 +3,6 @@ import { ChevronDown, FileCheck2, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { DocumentStatusBadge } from "@/components/badge";
 import { CertificadoBatchBuilder, type CertificadoBatchItem } from "@/components/certificado-batch-builder";
 import {
   DeleteCertificadoModularButton,
@@ -27,7 +26,6 @@ const errorMessages: Record<string, string> = {
   "modulo-sin-unidades": "El modulo no tiene unidades didacticas configuradas.",
   "sin-estudiantes-listos": "No hay estudiantes con todas las notas completas para generar certificados.",
   "plazo-eliminacion-vencido": "El plazo de cinco minutos para eliminar el certificado ya venció.",
-  "certificado-no-eliminable": "Solo se puede eliminar un certificado modular mientras continúa en borrador.",
   "foto-invalida": "Selecciona una foto válida en formato JPG o PNG.",
   "foto-muy-grande": "La foto supera el tamaño máximo permitido de 5 MB."
 };
@@ -99,7 +97,6 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                   id: true,
                   numeroDocumento: true,
                   planEstudioModuloId: true,
-                  estado: true,
                   createdAt: true
                 }
               }
@@ -237,7 +234,7 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
       ) : null}
       {generado ? (
         <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
-          Certificado modular generado en borrador. Puedes eliminarlo durante los próximos cinco minutos.
+          Certificado modular creado. Puedes eliminarlo durante los próximos cinco minutos.
         </div>
       ) : null}
       {existente ? (
@@ -358,7 +355,7 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                                     <th>Estudiante</th>
                                     <th>Notas</th>
                                     <th>Promedio</th>
-                                    <th>Estado</th>
+                                    <th>Código de Registro Institucional</th>
                                     <th>Accion</th>
                                   </tr>
                                 </thead>
@@ -367,17 +364,8 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                                     const ready = module.cicloFinalizado && row.completado && module.modulo && !row.documento;
                                     const canDelete = Boolean(
                                       row.documento &&
-                                      row.documento.estado === EstadoDocumento.BORRADOR &&
                                       row.documento.createdAt.getTime() + CERTIFICADO_DELETE_WINDOW_MS > now.getTime()
                                     );
-                                    const status = row.documento
-                                      ? "Generado"
-                                      : !module.cicloFinalizado
-                                        ? "Ciclo en curso"
-                                        : row.completado
-                                          ? "Listo"
-                                          : "Notas pendientes";
-
                                     return (
                                       <tr key={`${module.grupo.id}-${row.estudiante.id}`}>
                                         <td>
@@ -388,17 +376,11 @@ export default async function CertificadosModularesPage({ searchParams }: Props)
                                         <td>{row.promedio ?? "-"}</td>
                                         <td>
                                           {row.documento ? (
-                                            <div className="space-y-1">
-                                              <DocumentStatusBadge estado={row.documento.estado} />
-                                              <p className="text-[10px] font-semibold uppercase tracking-normal text-ink-400">
-                                                Codigo de Registro Institucional
-                                              </p>
-                                              <p className="font-mono text-xs text-ink-500">{row.documento.numeroDocumento}</p>
-                                            </div>
+                                            <p className="font-mono text-xs font-semibold text-ink-700">
+                                              {row.documento.numeroDocumento}
+                                            </p>
                                           ) : (
-                                            <span className="inline-flex rounded-md bg-ink-100 px-2 py-1 text-xs font-semibold text-ink-600 ring-1 ring-ink-200">
-                                              {status}
-                                            </span>
+                                            <span className="text-ink-400">-</span>
                                           )}
                                         </td>
                                         <td>

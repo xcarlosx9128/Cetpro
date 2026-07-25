@@ -20,7 +20,7 @@ export function GenerateCertificadoModularForm({
       action={generateCertificadoModular}
       onSubmit={(event) => {
         const confirmed = window.confirm(
-          `¿Confirmas que deseas generar el certificado modular de ${estudianteNombre}? Se creará como borrador.`
+          `¿Confirmas que deseas generar el certificado modular de ${estudianteNombre}?`
         );
         if (!confirmed) event.preventDefault();
       }}

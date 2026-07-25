@@ -233,7 +233,7 @@ export async function GET(_request: Request, { params }: Params) {
             nombreModulo: modulo.nombreModulo,
             fechaEmision,
             qrUrl: publicStudentUrl(matricula.estudiante.publicToken),
-            estado: EstadoDocumento.BORRADOR,
+            estado: EstadoDocumento.VALIDADO,
             observacion: `Generado desde descarga masiva del ciclo ${ciclo.nombre}.`
           }
         });

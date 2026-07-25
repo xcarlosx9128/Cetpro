@@ -1347,7 +1347,7 @@ export async function generateCertificadoModular(formData: FormData) {
       nombreModulo: modulo.nombreModulo,
       fechaEmision,
       qrUrl: publicStudentUrl(estudiante.publicToken),
-      estado: EstadoDocumento.BORRADOR,
+      estado: EstadoDocumento.VALIDADO,
       observacion: `Generado desde notas completas del ciclo ${grupo.cicloProgramaEstudio.cicloAcademico.nombre}.`
     }
   });
@@ -1381,15 +1381,11 @@ export async function deleteCertificadoModular(formData: FormData) {
       id: true,
       estudianteId: true,
       numeroDocumento: true,
-      estado: true,
       createdAt: true
     }
   });
   if (!documento) notFound();
 
-  if (documento.estado !== EstadoDocumento.BORRADOR) {
-    redirect("/director/certificados-modulares?error=certificado-no-eliminable");
-  }
   if (documento.createdAt < cutoff) {
     redirect("/director/certificados-modulares?error=plazo-eliminacion-vencido");
   }
@@ -1400,7 +1396,6 @@ export async function deleteCertificadoModular(formData: FormData) {
       cetproId: user.cetproId!,
       tipo: TipoDocumento.CERTIFICADO,
       planEstudioModuloId: { not: null },
-      estado: EstadoDocumento.BORRADOR,
       createdAt: { gte: cutoff }
     }
   });

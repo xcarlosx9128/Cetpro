@@ -230,7 +230,7 @@ export async function POST(request: Request) {
         nombreModulo: entry.modulo.nombreModulo,
         fechaEmision,
         qrUrl: publicStudentUrl(entry.matricula.estudiante.publicToken),
-        estado: EstadoDocumento.BORRADOR,
+        estado: EstadoDocumento.VALIDADO,
         observacion: `Generado desde bloque personalizado del ciclo ${entry.ciclo.nombre}.`
       },
       select: { id: true, estudianteId: true, planEstudioModuloId: true }
