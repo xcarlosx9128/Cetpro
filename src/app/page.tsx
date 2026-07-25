@@ -12,60 +12,70 @@ export default async function HomePage() {
   const showDemoDni = process.env.NODE_ENV !== "production";
 
   return (
-    <main className="min-h-screen">
-      <header className="border-b border-ink-200/80 bg-white/90 backdrop-blur">
+    <main className="relative min-h-screen overflow-hidden bg-ink-950">
+      <div
+        className="absolute inset-0 bg-[url('/images/loreto-amazon-hero.jpg')] bg-cover bg-center"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 bg-ink-950/45" aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-gradient-to-r from-ink-950/95 via-ink-950/70 to-ink-950/35"
+        aria-hidden="true"
+      />
+
+      <header className="relative z-10 border-b border-white/15 bg-ink-950/35 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
           <Link href="/" className="group flex min-w-0 items-center gap-3 rounded-lg">
             <span className="icon-tile bg-brand-600 text-white ring-brand-600 transition group-hover:bg-brand-700">
               <QrCode className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="eyebrow hidden sm:block">Verificación pública</span>
-              <span className="block truncate text-lg font-extrabold tracking-tight text-ink-900 sm:text-xl">CETPRO QR</span>
+              <span className="eyebrow hidden text-brand-100 sm:block">Verificación pública</span>
+              <span className="block truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">CETPRO QR</span>
             </span>
           </Link>
-          <Link href="/login" className="btn-secondary px-3 sm:px-4" aria-label="Acceso institucional">
+          <Link href="/login" className="btn-secondary border-white/25 bg-white/95 px-3 sm:px-4" aria-label="Acceso institucional">
             <LogIn className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Acceso institucional</span>
           </Link>
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-14 lg:px-8 lg:py-20">
+      <section className="relative z-10 mx-auto grid min-h-[calc(100vh-77px)] max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-14 lg:px-8 lg:py-20">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3.5 py-2 text-sm font-semibold text-brand-800 shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-sm font-semibold text-brand-50 shadow-sm backdrop-blur-md">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             Consulta pública sin iniciar sesión
           </div>
-          <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-tight text-ink-900 sm:text-5xl lg:text-[3.5rem]">
+          <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-[3.5rem]">
             Verifica certificados y títulos de un estudiante CETPRO
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-ink-600 sm:text-lg sm:leading-8">
+          <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
             Un reclutador, entidad o ciudadano puede buscar por DNI o escanear el QR del estudiante para confirmar sus certificaciones validadas.
           </p>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
-            <div className="surface p-4 shadow-sm">
-              <span className="icon-tile h-9 w-9">
+            <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-white shadow-sm backdrop-blur-md">
+              <span className="icon-tile h-9 w-9 bg-white/10 text-brand-100 ring-white/15">
                 <Search className="h-4 w-4" aria-hidden="true" />
               </span>
-              <p className="mt-3 text-sm font-bold text-ink-900">Buscar por DNI</p>
+              <p className="mt-3 text-sm font-bold">Buscar por DNI</p>
             </div>
-            <div className="surface p-4 shadow-sm">
-              <span className="icon-tile h-9 w-9">
+            <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-white shadow-sm backdrop-blur-md">
+              <span className="icon-tile h-9 w-9 bg-white/10 text-brand-100 ring-white/15">
                 <QrCode className="h-4 w-4" aria-hidden="true" />
               </span>
-              <p className="mt-3 text-sm font-bold text-ink-900">Escanear QR</p>
+              <p className="mt-3 text-sm font-bold">Escanear QR</p>
             </div>
-            <div className="surface p-4 shadow-sm">
-              <span className="icon-tile h-9 w-9">
+            <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-white shadow-sm backdrop-blur-md">
+              <span className="icon-tile h-9 w-9 bg-white/10 text-brand-100 ring-white/15">
                 <BadgeCheck className="h-4 w-4" aria-hidden="true" />
               </span>
-              <p className="mt-3 text-sm font-bold text-ink-900">Ver validados</p>
+              <p className="mt-3 text-sm font-bold">Ver validados</p>
             </div>
           </div>
         </div>
 
-        <div className="surface relative overflow-hidden p-5 shadow-lift sm:p-7">
+        <div className="surface relative overflow-hidden bg-white/95 p-5 shadow-lift ring-1 ring-white/30 backdrop-blur-md sm:p-7">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 via-brand-600 to-brand-800" />
           <div className="mb-6">
             <p className="eyebrow">Consulta de documentos</p>
