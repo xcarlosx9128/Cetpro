@@ -11,11 +11,18 @@ export default async function LoginPage() {
   const showDemoCredentials = process.env.NODE_ENV !== "production";
 
   return (
-    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-12 sm:py-16">
-      <div className="pointer-events-none absolute -left-24 top-16 -z-10 h-72 w-72 rounded-full bg-brand-100/70 blur-3xl" />
-      <div className="pointer-events-none absolute -right-32 bottom-0 -z-10 h-80 w-80 rounded-full bg-brand-50 blur-3xl" />
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-ink-950 px-4 py-12 sm:py-16">
+      <div
+        className="absolute inset-0 -z-20 bg-[url('/images/loreto-amazon-hero.jpg')] bg-cover bg-center"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 -z-10 bg-ink-950/55" aria-hidden="true" />
+      <div
+        className="absolute inset-0 -z-10 bg-gradient-to-br from-ink-950/70 via-brand-950/35 to-ink-950/60"
+        aria-hidden="true"
+      />
 
-      <section className="surface relative w-full max-w-md overflow-hidden p-6 shadow-lift sm:p-8">
+      <section className="surface relative w-full max-w-md overflow-hidden bg-white/95 p-6 shadow-lift ring-1 ring-white/30 backdrop-blur-md sm:p-8">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 via-brand-600 to-brand-800" />
         <div className="mb-7 flex items-center gap-4">
           <span className="icon-tile h-14 w-14 bg-brand-600 text-white ring-brand-600">
