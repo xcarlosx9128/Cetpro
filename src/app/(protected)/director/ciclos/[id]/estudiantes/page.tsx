@@ -72,7 +72,6 @@ export default async function MatriculaCicloPage({ params, searchParams }: Props
       <PageHeader
         title={`Matricula ${ciclo.nombre}`}
         description="Asigna estudiantes a los cursos aperturados y a su grupo."
-        action={<Link href="/director/ciclos" className="btn-secondary">Volver a ciclos</Link>}
       />
 
       {importados || error ? (

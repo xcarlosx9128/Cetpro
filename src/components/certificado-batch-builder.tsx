@@ -203,7 +203,7 @@ export function CertificadoBatchBuilder({ items }: Props) {
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 p-2 backdrop-blur-sm md:p-6"
+          className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 p-2 backdrop-blur-sm md:p-6"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !loading) setOpen(false);
           }}
@@ -212,7 +212,7 @@ export function CertificadoBatchBuilder({ items }: Props) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="batch-dialog-title"
-            className="flex max-h-[calc(100vh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl md:max-h-[calc(100vh-3rem)]"
+            className="modal-panel flex max-h-[calc(100vh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl md:max-h-[calc(100vh-3rem)]"
           >
             <header className="flex shrink-0 items-start justify-between gap-4 border-b border-ink-100 bg-brand-50/60 p-4 md:p-5">
               <div>
@@ -386,6 +386,9 @@ export function CertificadoBatchBuilder({ items }: Props) {
                   {selected.size} de {MAX_SELECTION} certificados seleccionados
                 </p>
                 <div className="flex flex-wrap gap-2">
+                  <button type="button" className="btn-secondary" onClick={() => setOpen(false)} disabled={loading}>
+                    Volver a certificados
+                  </button>
                   {selected.size ? (
                     <button type="button" className="btn-secondary" onClick={() => { setSelected(new Set()); setError(""); }} disabled={loading}>
                       <X className="h-4 w-4" />

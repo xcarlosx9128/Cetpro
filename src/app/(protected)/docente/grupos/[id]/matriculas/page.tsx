@@ -1,6 +1,5 @@
 import { EstadoSolicitudMatricula, Rol } from "@prisma/client";
 import { Clock3, Send, ShieldCheck } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EmptyState } from "@/components/empty-state";
@@ -94,7 +93,6 @@ export default async function DocenteGrupoMatriculasPage({ params, searchParams 
       <PageHeader
         title="Solicitudes de matricula"
         description={`${apertura.cicloAcademico.nombre} / ${apertura.planEstudio.nombrePrograma} / Grupo ${grupo.numeroGrupo} / M${grupo.numeroModulo}`}
-        action={<Link href="/docente/dashboard" className="btn-secondary">Volver</Link>}
       />
 
       {ok === "solicitud-enviada" ? (

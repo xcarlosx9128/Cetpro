@@ -1,5 +1,6 @@
 import { Rol } from "@prisma/client";
 import { Save } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { MatriculaFields, type MatriculaAperturaOption } from "@/components/matricula-fields";
@@ -76,7 +77,8 @@ export default async function NuevoEstudiantePage({ searchParams }: Props) {
             <label className="label">Fecha de nacimiento</label>
             <input name="fechaNacimiento" type="date" className="input mt-1" />
           </div>
-          <div className="md:col-span-2">
+          <div className="flex flex-wrap gap-2 md:col-span-2">
+            <Link href="/director/estudiantes" className="btn-secondary">Cancelar</Link>
             <button className="btn-primary" type="submit">
               <Save className="h-4 w-4" />
               Guardar estudiante

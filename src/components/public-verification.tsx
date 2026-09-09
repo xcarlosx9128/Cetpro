@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
+import { BackLink } from "@/components/back-link";
 import { PublicSearchForm } from "@/components/public-search-form";
 import { APP_NAME } from "@/lib/branding";
 import { formatDate, fullName, maskDni, tipoDocumentoLabels } from "@/lib/format";
@@ -227,7 +228,8 @@ export function PublicVerificationShell({
   return (
     <main className="min-h-screen">
       <PublicHeader />
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <section className="motion-page mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="mb-5"><BackLink href="/" label="Volver al inicio" /></div>
         <div className="surface mb-8 p-4 sm:p-5">
           <PublicSearchForm defaultDni={searchDni} />
         </div>

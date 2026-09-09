@@ -75,7 +75,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
           className="group flex shrink-0 items-center gap-3 rounded-xl px-2 py-1.5"
           aria-label={`Ir al inicio de ${APP_NAME}`}
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-950/25 ring-1 ring-inset ring-white/20 transition duration-200 group-hover:scale-[1.03]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-950/25 ring-1 ring-inset ring-white/20 transition duration-200 motion-safe:group-hover:scale-[1.03]">
             <QrCode className="h-6 w-6" aria-hidden="true" />
           </span>
           <span className="min-w-0">

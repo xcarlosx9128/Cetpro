@@ -60,7 +60,8 @@ export function ActionFeedback() {
 
   return (
     <div
-      className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm font-semibold text-emerald-800 shadow-card"
+      key={ok}
+      className="motion-enter mb-5 flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm font-semibold text-emerald-800 shadow-card"
       role="status"
       aria-live="polite"
     >

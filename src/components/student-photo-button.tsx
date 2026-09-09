@@ -150,7 +150,7 @@ export function StudentPhotoButton({
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/65 p-3 backdrop-blur-sm sm:p-4"
+          className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-ink-950/65 p-3 backdrop-blur-sm sm:p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) close();
           }}
@@ -161,7 +161,7 @@ export function StudentPhotoButton({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
-            className="flex max-h-[calc(100vh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="modal-panel flex max-h-[calc(100vh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
             onKeyDown={trapFocus}
           >
             <header className="flex shrink-0 items-start justify-between gap-4 border-b border-ink-200 px-4 py-4 sm:px-6 sm:py-5">

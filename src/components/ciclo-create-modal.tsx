@@ -57,7 +57,7 @@ export function CicloCreateModal({
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/65 p-2 backdrop-blur-sm sm:p-4"
+          className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-ink-950/65 p-2 backdrop-blur-sm sm:p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
@@ -67,7 +67,7 @@ export function CicloCreateModal({
             aria-modal="true"
             aria-labelledby="crear-ciclo-title"
             aria-describedby="crear-ciclo-description"
-            className="flex max-h-[calc(100vh-1rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[calc(100vh-2rem)]"
+            className="modal-panel flex max-h-[calc(100vh-1rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[calc(100vh-2rem)]"
           >
             <header className="flex shrink-0 items-start justify-between gap-4 border-b border-ink-200 bg-white px-4 py-4 sm:px-6 sm:py-5">
               <div className="flex min-w-0 items-start gap-3">

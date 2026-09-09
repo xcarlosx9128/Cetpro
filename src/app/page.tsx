@@ -43,7 +43,7 @@ export default async function HomePage() {
       </header>
 
       <section className="relative z-10 mx-auto grid min-h-[calc(100vh-77px)] max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-14 lg:px-8 lg:py-20">
-        <div>
+        <div className="motion-enter">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-sm font-semibold text-brand-50 shadow-sm backdrop-blur-md">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             Consulta pública sin iniciar sesión
@@ -76,7 +76,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className="surface relative overflow-hidden bg-white/95 p-5 shadow-lift ring-1 ring-white/30 backdrop-blur-md sm:p-7">
+        <div className="motion-enter surface relative overflow-hidden bg-white/95 p-5 shadow-lift ring-1 ring-white/30 backdrop-blur-md sm:p-7">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 via-brand-600 to-brand-800" />
           <div className="mb-6">
             <p className="eyebrow">Consulta de documentos</p>

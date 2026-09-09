@@ -55,7 +55,7 @@ export function TituloCodesButton({
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 p-4 backdrop-blur-sm"
+          className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
@@ -64,7 +64,7 @@ export function TituloCodesButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby={`titulo-codes-${documentoId}`}
-            className="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-2xl"
+            className="modal-panel max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-white shadow-2xl"
           >
             <header className="flex items-start justify-between gap-4 border-b border-ink-100 bg-brand-50/60 p-5">
               <div>

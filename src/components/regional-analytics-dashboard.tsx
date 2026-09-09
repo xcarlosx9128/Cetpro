@@ -85,7 +85,7 @@ function MetricCard({
   };
 
   return (
-    <article className="group relative overflow-hidden rounded-xl border border-ink-200 bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft sm:p-5">
+    <article className="motion-card relative overflow-hidden rounded-xl border border-ink-200 bg-white p-4 shadow-card transition duration-200 hover:border-brand-200 hover:shadow-soft sm:p-5">
       <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-brand-400 via-brand-500 to-transparent opacity-70" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -95,7 +95,7 @@ function MetricCard({
           </p>
           <p className="mt-1 truncate text-xs text-ink-400" title={detail}>{detail}</p>
         </div>
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform group-hover:scale-105 ${tones[tone]}`}>
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${tones[tone]}`}>
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       </div>
@@ -349,7 +349,7 @@ export function RegionalAnalyticsDashboard({ data }: { data: RegionalDashboardDa
                     <span className="shrink-0 font-bold tabular-nums text-ink-900">{numberFormatter.format(value)}</span>
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-ink-100">
-                    <span className="block h-full rounded-full bg-gradient-to-r from-brand-500 to-sky-500 transition-all duration-500" style={{ width: `${width}%` }} />
+                    <span className="block h-full rounded-full bg-gradient-to-r from-brand-500 to-sky-500 transition-[width] duration-300 ease-out" style={{ width: `${width}%` }} />
                   </div>
                   <p className="mt-1.5 text-xs text-ink-400">{ugel.cetpros} CETPRO · {ugel.provincia}</p>
                 </button>

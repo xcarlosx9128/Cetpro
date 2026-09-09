@@ -2,6 +2,7 @@ import { QrCode } from "lucide-react";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/login-form";
+import { BackLink } from "@/components/back-link";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/branding";
 import { pathForRole } from "@/lib/routes";
 import { getCurrentUser } from "@/lib/session";
@@ -23,8 +24,9 @@ export default async function LoginPage() {
         aria-hidden="true"
       />
 
-      <section className="surface relative w-full max-w-md overflow-hidden bg-white/95 p-6 shadow-lift ring-1 ring-white/30 backdrop-blur-md sm:p-8">
+      <section className="motion-enter surface relative w-full max-w-md overflow-hidden bg-white/95 p-6 shadow-lift ring-1 ring-white/30 backdrop-blur-md sm:p-8">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 via-brand-600 to-brand-800" />
+        <div className="mb-5"><BackLink href="/" label="Volver al inicio" /></div>
         <div className="mb-7 flex items-center gap-4">
           <span className="icon-tile h-14 w-14 bg-brand-600 text-white ring-brand-600">
             <QrCode className="h-7 w-7" aria-hidden="true" />

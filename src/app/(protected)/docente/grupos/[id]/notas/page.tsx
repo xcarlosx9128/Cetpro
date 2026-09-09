@@ -1,6 +1,5 @@
 import { Rol } from "@prisma/client";
 import { Save } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EmptyState } from "@/components/empty-state";
@@ -81,7 +80,6 @@ export default async function DocenteGrupoNotasPage({ params }: Props) {
       <PageHeader
         title="Registro de notas"
         description={`${grupo.cicloProgramaEstudio.cicloAcademico.nombre} / ${grupo.cicloProgramaEstudio.planEstudio.nombrePrograma} / Grupo ${grupo.numeroGrupo} / M${grupo.numeroModulo}`}
-        action={<Link href="/docente/dashboard" className="btn-secondary">Volver</Link>}
       />
 
       {modulo ? (

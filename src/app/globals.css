@@ -5,6 +5,7 @@
 :root {
   color-scheme: light;
   --page-glow: rgba(39, 153, 132, 0.08);
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -83,18 +84,19 @@ summary:focus-visible {
 
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold leading-5 transition duration-200 disabled:pointer-events-none disabled:opacity-55;
+    transition-timing-function: var(--motion-ease);
   }
 
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-sm shadow-brand-900/10 hover:-translate-y-px hover:bg-brand-700 hover:shadow-md active:translate-y-0;
+    @apply btn bg-brand-600 text-white shadow-sm shadow-brand-900/10 hover:bg-brand-700 hover:shadow-md;
   }
 
   .btn-secondary {
-    @apply btn border border-ink-200 bg-white text-ink-700 shadow-sm hover:-translate-y-px hover:border-brand-200 hover:bg-brand-50 hover:text-brand-800 active:translate-y-0;
+    @apply btn border border-ink-200 bg-white text-ink-700 shadow-sm hover:border-brand-200 hover:bg-brand-50 hover:text-brand-800;
   }
 
   .btn-danger {
-    @apply btn bg-red-600 text-white shadow-sm shadow-red-900/10 hover:-translate-y-px hover:bg-red-700 active:translate-y-0;
+    @apply btn bg-red-600 text-white shadow-sm shadow-red-900/10 hover:bg-red-700;
   }
 
   .table-wrap {
@@ -137,6 +139,54 @@ summary:focus-visible {
   .icon-tile {
     @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100;
   }
+}
+
+@keyframes soft-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes soft-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* No retained transforms: fixed dialogs must remain relative to the viewport. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-page {
+    animation: soft-fade 220ms ease-out;
+  }
+
+  .motion-enter,
+  .motion-card {
+    animation: soft-enter 320ms var(--motion-ease);
+  }
+
+  .motion-card:nth-child(2) { animation-duration: 360ms; }
+  .motion-card:nth-child(3) { animation-duration: 400ms; }
+  .motion-card:nth-child(4) { animation-duration: 440ms; }
+
+  .modal-backdrop {
+    animation: soft-fade 180ms ease-out;
+  }
+
+  .modal-panel {
+    animation: dialog-enter 240ms var(--motion-ease);
+  }
+
+  details[open] > :not(summary) {
+    animation: soft-fade 180ms ease-out;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
