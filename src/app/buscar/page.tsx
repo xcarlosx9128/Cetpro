@@ -1,8 +1,7 @@
-import { EstadoDocumento } from "@prisma/client";
 import { CircleAlert, SearchX, UsersRound } from "lucide-react";
 
 import { PublicStudentResult, PublicVerificationShell } from "@/components/public-verification";
-import { prisma } from "@/lib/prisma";
+import { searchPublicStudents } from "@/lib/public-student-search";
 
 type Props = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -37,40 +36,41 @@ export default async function BuscarPage({ searchParams }: Props) {
     );
   }
 
-  const estudiantes = await prisma.estudiante.findMany({
-    where: {
-      dni,
-      estado: true
-    },
-    include: {
-      cetpro: { include: { ugel: true } },
-      planEstudio: { include: { nivelFormacion: true } },
-      documentos: {
-        where: { estado: EstadoDocumento.VALIDADO },
-        include: { cetpro: true },
-        orderBy: { fechaEmision: "desc" }
-      }
-    },
-    orderBy: [
-      { cetpro: { nombre: "asc" } },
-      { apellidos: "asc" },
-      { nombres: "asc" }
-    ],
-    take: 20
-  });
+  const result = await searchPublicStudents(dni);
+
+  if (result.status === "unavailable") {
+    return (
+      <PublicVerificationShell searchDni={dni}>
+        <section className="surface px-6 py-10 text-center sm:px-8 sm:py-12" role="status">
+          <span className="icon-tile mx-auto h-14 w-14 bg-amber-50 text-amber-700 ring-amber-200">
+            <CircleAlert className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <p className="eyebrow mt-5 text-amber-700">Consulta temporalmente no disponible</p>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">No pudimos completar la búsqueda</h1>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-ink-600">
+            En este momento no podemos consultar los registros. Intenta buscar nuevamente en unos minutos.
+          </p>
+          <a href="#dni" className="btn-secondary mt-5">Volver a intentar</a>
+        </section>
+      </PublicVerificationShell>
+    );
+  }
+
+  const { estudiantes } = result;
 
   if (!estudiantes.length) {
     return (
       <PublicVerificationShell searchDni={dni}>
-        <section className="surface px-6 py-10 text-center sm:px-8 sm:py-12">
+        <section className="surface px-6 py-10 text-center sm:px-8 sm:py-12" role="status">
           <span className="icon-tile mx-auto h-14 w-14 bg-ink-50 text-ink-400 ring-ink-200">
             <SearchX className="h-6 w-6" aria-hidden="true" />
           </span>
           <p className="eyebrow mt-5">Consulta pública</p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">Sin resultados</h1>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">Estudiante no encontrado</h1>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-ink-600">
-            No se encontró un estudiante activo con ese DNI en los CETPRO registrados.
+            No se encontró un estudiante registrado y activo con el DNI ingresado. Verifica los 8 dígitos o consulta con su CETPRO.
           </p>
+          <a href="#dni" className="btn-secondary mt-5">Buscar otro DNI</a>
         </section>
       </PublicVerificationShell>
     );
