@@ -1,10 +1,10 @@
-import { ArrowRight, BadgeCheck, LogIn, QrCode, Search, ShieldCheck } from "lucide-react";
-import Image from "next/image";
+import { ArrowRight, BadgeCheck, QrCode, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { PublicHeader } from "@/components/public-header";
 import { PublicSearchForm } from "@/components/public-search-form";
-import { APP_DESCRIPTION, APP_NAME } from "@/lib/branding";
+import { APP_DESCRIPTION } from "@/lib/branding";
 import { getCurrentUser } from "@/lib/session";
 import { pathForRole } from "@/lib/routes";
 
@@ -14,7 +14,7 @@ export default async function HomePage() {
   const showDemoDni = process.env.NODE_ENV !== "production";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-ink-950">
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-ink-950">
       <div
         className="absolute inset-0 bg-[url('/images/loreto-amazon-hero.jpg')] bg-cover bg-center"
         aria-hidden="true"
@@ -25,31 +25,9 @@ export default async function HomePage() {
         aria-hidden="true"
       />
 
-      <header className="relative z-10 border-b border-white/15 bg-ink-950/35 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-6 lg:px-8">
-          <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg sm:gap-4">
-            <Image
-              src="/images/drel-loreto.jpg"
-              alt="Dirección Regional de Educación de Loreto"
-              width={1600}
-              height={708}
-              sizes="(min-width: 640px) 140px, (min-width: 375px) 112px, 90px"
-              className="h-auto w-[90px] shrink-0 rounded-md min-[375px]:w-28 sm:w-[140px]"
-              priority
-            />
-            <span className="min-w-0 border-l border-white/30 pl-2 sm:pl-4">
-              <span className="eyebrow hidden text-brand-100 sm:block">Verificación pública</span>
-              <span className="block truncate text-base font-extrabold tracking-tight text-white sm:text-xl">{APP_NAME}</span>
-            </span>
-          </Link>
-          <Link href="/login" className="btn-secondary border-white/25 bg-white/95 px-3 sm:px-4" aria-label="Acceso institucional">
-            <LogIn className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Acceso institucional</span>
-          </Link>
-        </div>
-      </header>
+      <PublicHeader />
 
-      <section className="relative z-10 mx-auto grid min-h-[calc(100vh-77px)] max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-14 lg:px-8 lg:py-20">
+      <section className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-14 lg:px-8 lg:py-20">
         <div className="motion-enter">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-sm font-semibold text-brand-50 shadow-sm backdrop-blur-md">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
