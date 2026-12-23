@@ -1,4 +1,4 @@
-import { QrCode } from "lucide-react";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/login-form";
@@ -26,15 +26,21 @@ export default async function LoginPage() {
 
       <section className="motion-enter surface relative w-full max-w-md overflow-hidden bg-white/95 p-6 shadow-lift ring-1 ring-white/30 backdrop-blur-md sm:p-8">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 via-brand-600 to-brand-800" />
-        <div className="mb-5"><BackLink href="/" label="Volver al inicio" /></div>
-        <div className="mb-7 flex items-center gap-4">
-          <span className="icon-tile h-14 w-14 bg-brand-600 text-white ring-brand-600">
-            <QrCode className="h-7 w-7" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="eyebrow">Acceso institucional</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">{APP_NAME}</h1>
-          </div>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <BackLink href="/" label="Volver al inicio" />
+          <Image
+            src="/images/drel-loreto.jpg"
+            alt="Dirección Regional de Educación de Loreto"
+            width={1600}
+            height={708}
+            sizes="(min-width: 640px) 160px, 120px"
+            className="h-auto w-[120px] rounded-md sm:w-40"
+            priority
+          />
+        </div>
+        <div className="mb-7">
+          <p className="eyebrow">Acceso institucional</p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">{APP_NAME}</h1>
         </div>
         <p className="mb-6 -mt-2 text-sm leading-6 text-ink-500">{APP_DESCRIPTION}</p>
         <LoginForm />

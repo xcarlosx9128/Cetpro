@@ -1,4 +1,5 @@
 import { ArrowRight, BadgeCheck, LogIn, QrCode, Search, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -25,14 +26,20 @@ export default async function HomePage() {
       />
 
       <header className="relative z-10 border-b border-white/15 bg-ink-950/35 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" className="group flex min-w-0 items-center gap-3 rounded-lg">
-            <span className="icon-tile bg-brand-600 text-white ring-brand-600 transition group-hover:bg-brand-700">
-              <QrCode className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg sm:gap-4">
+            <Image
+              src="/images/drel-loreto.jpg"
+              alt="Dirección Regional de Educación de Loreto"
+              width={1600}
+              height={708}
+              sizes="(min-width: 640px) 140px, (min-width: 375px) 112px, 90px"
+              className="h-auto w-[90px] shrink-0 rounded-md min-[375px]:w-28 sm:w-[140px]"
+              priority
+            />
+            <span className="min-w-0 border-l border-white/30 pl-2 sm:pl-4">
               <span className="eyebrow hidden text-brand-100 sm:block">Verificación pública</span>
-              <span className="block truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">{APP_NAME}</span>
+              <span className="block truncate text-base font-extrabold tracking-tight text-white sm:text-xl">{APP_NAME}</span>
             </span>
           </Link>
           <Link href="/login" className="btn-secondary border-white/25 bg-white/95 px-3 sm:px-4" aria-label="Acceso institucional">
